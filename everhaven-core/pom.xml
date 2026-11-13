@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.everhaven</groupId>
         <artifactId>everhaven-framework</artifactId>
-        <version>1.0.0</version>
+        <version>${project.version}</version>
     </parent>
 
     <artifactId>everhaven-core</artifactId>
@@ -17,4 +17,11 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.48</version>
+        </dependency>
+    </dependencies>
 </project>
