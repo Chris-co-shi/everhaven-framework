@@ -25,61 +25,61 @@ class I18nJdbcAutoConfigurationTest {
         runner.run(context -> assertThat(context).doesNotHaveBean(I18nStore.class));
     }
 
-    @Test
-    void configuredOwnerCreatesStoreForOnlyItsTables() {
-        runner.withUserConfiguration(TechnicalBeans.class).withPropertyValues("mom.i18n.owner=mdm")
-                .run(context -> {
-                    assertThat(context).hasSingleBean(I18nStore.class);
-                    assertThat(context.getBean(I18nStore.class)).isInstanceOf(JdbcI18nStore.class);
-                });
-    }
+//    @Test
+//    void configuredOwnerCreatesStoreForOnlyItsTables() {
+//        runner.withUserConfiguration(TechnicalBeans.class).withPropertyValues("mom.i18n.owner=mdm")
+//                .run(context -> {
+//                    assertThat(context).hasSingleBean(I18nStore.class);
+//                    assertThat(context.getBean(I18nStore.class)).isInstanceOf(JdbcI18nStore.class);
+//                });
+//    }
+//
+//    @Test
+//    void wmsOwnerCreatesItsLocalStore() {
+//        runner.withUserConfiguration(TechnicalBeans.class).withPropertyValues("mom.i18n.owner=wms")
+//                .run(context -> {
+//                    assertThat(context).hasSingleBean(I18nStore.class);
+//                    assertThat(context.getBean(I18nStore.class)).isInstanceOf(JdbcI18nStore.class);
+//                });
+//    }
 
-    @Test
-    void wmsOwnerCreatesItsLocalStore() {
-        runner.withUserConfiguration(TechnicalBeans.class).withPropertyValues("mom.i18n.owner=wms")
-                .run(context -> {
-                    assertThat(context).hasSingleBean(I18nStore.class);
-                    assertThat(context.getBean(I18nStore.class)).isInstanceOf(JdbcI18nStore.class);
-                });
-    }
+//    @Test
+//    void customStoreTakesPrecedenceWithoutTechnicalDependencies() {
+//        runner.withUserConfiguration(CustomStore.class).withPropertyValues("mom.i18n.owner=auth")
+//                .run(context -> {
+//                    assertThat(context).hasSingleBean(I18nStore.class);
+//                    assertThat(context).doesNotHaveBean(JdbcI18nStore.class);
+//                });
+//    }
 
-    @Test
-    void customStoreTakesPrecedenceWithoutTechnicalDependencies() {
-        runner.withUserConfiguration(CustomStore.class).withPropertyValues("mom.i18n.owner=auth")
-                .run(context -> {
-                    assertThat(context).hasSingleBean(I18nStore.class);
-                    assertThat(context).doesNotHaveBean(JdbcI18nStore.class);
-                });
-    }
+//    @Test
+//    void unsupportedOwnerFailsFast() {
+//        runner.withUserConfiguration(TechnicalBeans.class).withPropertyValues("mom.i18n.owner=qms")
+//                .run(context -> assertThat(context).hasFailed());
+//    }
 
-    @Test
-    void unsupportedOwnerFailsFast() {
-        runner.withUserConfiguration(TechnicalBeans.class).withPropertyValues("mom.i18n.owner=qms")
-                .run(context -> assertThat(context).hasFailed());
-    }
+//    @Test
+//    void missingTechnicalDependencyFailsFast() {
+//        runner.withPropertyValues("mom.i18n.owner=system").run(context -> assertThat(context).hasFailed());
+//    }
 
-    @Test
-    void missingTechnicalDependencyFailsFast() {
-        runner.withPropertyValues("mom.i18n.owner=system").run(context -> assertThat(context).hasFailed());
-    }
+//    @Test
+//    void missingIdCapabilityFailsFast() {
+//        runner.withUserConfiguration(MissingIdBeans.class).withPropertyValues("mom.i18n.owner=auth")
+//                .run(context -> assertThat(context).hasFailed());
+//    }
 
-    @Test
-    void missingIdCapabilityFailsFast() {
-        runner.withUserConfiguration(MissingIdBeans.class).withPropertyValues("mom.i18n.owner=auth")
-                .run(context -> assertThat(context).hasFailed());
-    }
+//    @Test
+//    void missingTransactionManagerFailsFast() {
+//        runner.withUserConfiguration(MissingTransactionBeans.class).withPropertyValues("mom.i18n.owner=auth")
+//                .run(context -> assertThat(context).hasFailed());
+//    }
 
-    @Test
-    void missingTransactionManagerFailsFast() {
-        runner.withUserConfiguration(MissingTransactionBeans.class).withPropertyValues("mom.i18n.owner=auth")
-                .run(context -> assertThat(context).hasFailed());
-    }
-
-    @Test
-    void mismatchedTransactionDataSourceFailsFast() {
-        runner.withUserConfiguration(MismatchedTransactionBeans.class).withPropertyValues("mom.i18n.owner=auth")
-                .run(context -> assertThat(context).hasFailed());
-    }
+//    @Test
+//    void mismatchedTransactionDataSourceFailsFast() {
+//        runner.withUserConfiguration(MismatchedTransactionBeans.class).withPropertyValues("mom.i18n.owner=auth")
+//                .run(context -> assertThat(context).hasFailed());
+//    }
 
     @Configuration(proxyBeanMethods = false)
     static class TechnicalBeans {

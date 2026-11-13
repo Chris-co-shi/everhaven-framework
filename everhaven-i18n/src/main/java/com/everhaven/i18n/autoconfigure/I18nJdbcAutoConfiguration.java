@@ -7,6 +7,7 @@ import com.everhaven.i18n.store.I18nStore;
 import com.everhaven.i18n.store.JdbcI18nStore;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -24,6 +25,8 @@ import java.util.Locale;
 //        "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration"
 //})
 //@ConditionalOnProperty(prefix = "everhaven.i18n", name = "owner")
+//@AutoConfiguration(afterName =
+//        "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration")
 public class I18nJdbcAutoConfiguration {
 //    private static final Map<String, String> TABLE_PREFIXES = Map.of(
 //            "auth", "auth", "mdm", "mdm", "system", "system", "wms", "wms");
@@ -32,8 +35,13 @@ public class I18nJdbcAutoConfiguration {
      * 只在显式 Owner 且宿主未提供 Store 时创建本地 JDBC 适配器。
      */
     @Bean
+    @ConditionalOnProperty(
+            prefix = "everhaven.i18n.jdbc",
+            name = "enabled",
+            havingValue = "true"
+    )
     @ConditionalOnMissingBean(I18nStore.class)
-    I18nStore i18nStore(Environment environment, DataSource dataSource,
+    I18nStore i18nStore(DataSource dataSource,
                         PlatformTransactionManager transactionManager,
                         IdGenerator ids, Clock clock) {
 //        String owner = environment.getProperty("mom.i18n.owner", "").toLowerCase(Locale.ROOT);
