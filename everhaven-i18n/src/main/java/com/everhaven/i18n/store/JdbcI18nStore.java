@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 import javax.sql.DataSource;
+import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -36,7 +37,7 @@ public final class JdbcI18nStore implements I18nStore {
     private final String messageTable;
     private final String translationTable;
     private final Supplier<String> ids;
-//    private final CurrentActorProvider actors;
+    //    private final CurrentActorProvider actors;
     private final Clock clock;
 
     /**
@@ -50,7 +51,7 @@ public final class JdbcI18nStore implements I18nStore {
      * @param clock            宿主 UTC Instant 时钟
      */
     public JdbcI18nStore(DataSource dataSource, String messageTable, String translationTable,
-                         Supplier<String> ids,  Clock clock) {
+                         Supplier<String> ids, Clock clock) {
         this.messageTable = tableName(messageTable);
         this.translationTable = tableName(translationTable);
         this.jdbc = new NamedParameterJdbcTemplate(Objects.requireNonNull(dataSource, "dataSource"));
@@ -183,10 +184,10 @@ public final class JdbcI18nStore implements I18nStore {
                 .addValue("id", id).addValue("version", version).addValue("text", messageText)) == 1;
     }
 
-//    private MapSqlParameterSource audit(Instant now) {
-//        return new MapSqlParameterSource("now", Timestamp.from(now))
-//                .addValue("actor");
-//    }
+    private MapSqlParameterSource audit(Instant now) {
+        return new MapSqlParameterSource("now", Timestamp.from(now))
+                .addValue("actor", "");
+    }
 
     private static <T> T one(List<T> rows) {
         return org.springframework.dao.support.DataAccessUtils.singleResult(rows);
