@@ -1,18 +1,14 @@
 <div align="center">
-
-# 🌿 EverHaven Framework
-
-**Small contracts. Clear boundaries. Reliable foundations.**
-
-*For my daughter — may the things we build have a quiet, enduring haven.*
-
-![Java 25](https://img.shields.io/badge/Java-25-1F6FEB?style=flat-square)
-![Maven](https://img.shields.io/badge/Build-Maven-8B5CF6?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Architecture%20Review-E1A23B?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)
-
-**中文** · [Core 模块文档](everhaven-core/README.md) · [设计与协作规则](AGENTS.md)
-
+  <h1>🌿 EverHaven Framework</h1>
+  <p><strong>Small contracts. Clear boundaries. Reliable foundations.</strong></p>
+  <p><em>For my daughter — may the things we build have a quiet, enduring haven.</em></p>
+  <p>
+    <img alt="Java 25" src="https://img.shields.io/badge/Java-25-1F6FEB?style=flat-square" />
+    <img alt="Maven" src="https://img.shields.io/badge/Build-Maven-8B5CF6?style=flat-square" />
+    <img alt="Architecture Review" src="https://img.shields.io/badge/Status-Architecture%20Review-E1A23B?style=flat-square" />
+    <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-10B981?style=flat-square" />
+  </p>
+  <p><strong>中文</strong> · <a href="everhaven-core/README.md">Core 模块文档</a> · <a href="AGENTS.md">设计与协作规则</a></p>
 </div>
 
 ---
@@ -105,9 +101,6 @@ mvn -pl everhaven-core -am clean verify
 ---
 
 <div align="center">
-
-**Keep the core small. Let real problems shape the framework.**
-
-[回到顶部 ↑](#-everhaven-framework)
-
+  <p><strong>Keep the core small. Let real problems shape the framework.</strong></p>
+  <p><a href="#-everhaven-framework">回到顶部 ↑</a></p>
 </div>
