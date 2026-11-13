@@ -25,8 +25,8 @@ import java.util.Locale;
 //        "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration"
 //})
 //@ConditionalOnProperty(prefix = "everhaven.i18n", name = "owner")
-//@AutoConfiguration(afterName =
-//        "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration")
+@AutoConfiguration(afterName =
+        "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration")
 public class I18nJdbcAutoConfiguration {
 //    private static final Map<String, String> TABLE_PREFIXES = Map.of(
 //            "auth", "auth", "mdm", "mdm", "system", "system", "wms", "wms");
