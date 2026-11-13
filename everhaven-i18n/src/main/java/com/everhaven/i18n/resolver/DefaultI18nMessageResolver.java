@@ -23,9 +23,10 @@ public final class DefaultI18nMessageResolver implements I18nMessageResolver {
     private final I18nLocalePolicy locales;
     private final I18nMessageResolver frameworkResolver;
 
-    
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String resolve(String messageKey, Locale locale, Object... args) {
         if (messageKey == null || messageKey.isBlank()) throw new IllegalArgumentException("messageKey 不能为空");

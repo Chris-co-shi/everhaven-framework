@@ -1,12 +1,8 @@
 package com.everhaven.i18n.autoconfigure;
 
-import io.github.chrisshi.mom.core.id.IdGenerator;
-import io.github.chrisshi.mom.core.security.CurrentActorProvider;
 import com.everhaven.i18n.store.I18nStore;
 import com.everhaven.i18n.store.JdbcI18nStore;
-import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
