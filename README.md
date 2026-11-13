@@ -31,7 +31,7 @@
 | 入口 | 内容 | 进度 |
 | --- | --- | --- |
 | **[`everhaven-core`](everhaven-core/README.md)** | 错误码、国际化解析、分页、ID 契约；旧审计与请求上下文草案及并发取舍 | 独立审查中 |
-| **[`everhaven-bom`](everhaven-bom/pom.xml)** | 预留的版本管理模块；目前尚未配置依赖版本清单 | 占位 |
+| **[`everhaven-bom`](everhaven-bom/README.md)** | 预留的版本管理模块；目前尚未配置依赖版本清单 | 占位 |
 | **[协作约定](AGENTS.md)** | README 分层规则、事实/证据边界与维护要求 | 项目级规则 |
 | **[原项目](https://github.com/Chris-co-shi/mom-platform)** | 来源代码与历史业务背景 | 只读对照 |
 
@@ -45,6 +45,7 @@ everhaven-framework/
 ├── AGENTS.md                  # 持续生效的项目协作约定
 ├── pom.xml                    # Maven 聚合父 POM
 ├── everhaven-bom/
+│   ├── README.md              # BOM 责任、现状、验收边界
 │   └── pom.xml                # BOM 占位；尚无实际版本清单
 └── everhaven-core/
     ├── README.md              # Core 职责、API、边界、审查
@@ -67,7 +68,7 @@ everhaven-framework/
 **05 · Native before wrapper** — 优先使用 JDK 与成熟框架原生 API，避免没有收益的二次封装。
 
 > [!NOTE]
-> **关于线程池与虚拟线程**：`everhaven-core` 暂不提供并发执行器或虚拟线程封装。具体原因、JDK 25 依据与工程选型见 [Core · 并发设计](everhaven-core/README.md#-并发为什么不提供线程池或虚拟线程封装)。
+> **关于线程池与虚拟线程**：`everhaven-core` 暂不提供并发执行器或虚拟线程封装。具体原因、JDK 25 依据与工程选型见 [Core · 并发设计](everhaven-core/README.md)。
 
 ## 🚀 快速开始
 
@@ -86,7 +87,7 @@ mvn -pl everhaven-core -am clean verify
 
 > 命令仅作为本地执行入口；仓库目前未提供自动化测试源码。本次文档更新也不代表已实际完成构建或运行验证。
 
-依赖示例、当前类型行为与已知不一致，请阅读 [`everhaven-core/README.md`](everhaven-core/README.md#️-构建和使用)。
+依赖示例、当前类型行为与已知不一致，请阅读 [`everhaven-core/README.md`](everhaven-core/README.md)。
 
 ## 📍 当前阶段与下一步
 
