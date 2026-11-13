@@ -1,6 +1,6 @@
 package com.everhaven.i18n.resolver;
 
-import io.github.chrisshi.mom.core.i18n.I18nMessageResolver;
+import com.everhaven.core.i18n.I18nMessageResolver;
 import com.everhaven.i18n.model.I18nMessage;
 import com.everhaven.i18n.model.I18nTranslation;
 import com.everhaven.i18n.runtime.I18nLocalePolicy;

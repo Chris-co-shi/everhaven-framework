@@ -7,7 +7,6 @@ import com.everhaven.i18n.store.I18nStore;
 import com.everhaven.i18n.store.JdbcI18nStore;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -20,8 +19,11 @@ import java.util.Locale;
 /**
  * 按显式 Owner 将当前服务既有 DataSource 和技术能力绑定到公共 JDBC Store。
  */
-@AutoConfiguration(afterName = "io.github.chrisshi.mom.data.config.MomDataAutoConfiguration")
-@ConditionalOnProperty(prefix = "mom.i18n", name = "owner")
+//@AutoConfiguration(afterName = {
+//        "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
+//        "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration"
+//})
+//@ConditionalOnProperty(prefix = "everhaven.i18n", name = "owner")
 public class I18nJdbcAutoConfiguration {
 //    private static final Map<String, String> TABLE_PREFIXES = Map.of(
 //            "auth", "auth", "mdm", "mdm", "system", "system", "wms", "wms");
@@ -34,7 +36,7 @@ public class I18nJdbcAutoConfiguration {
     I18nStore i18nStore(Environment environment, DataSource dataSource,
                         PlatformTransactionManager transactionManager,
                         IdGenerator ids, Clock clock) {
-        String owner = environment.getProperty("mom.i18n.owner", "").toLowerCase(Locale.ROOT);
+//        String owner = environment.getProperty("mom.i18n.owner", "").toLowerCase(Locale.ROOT);
 //        String prefix = TABLE_PREFIXES.get(owner);
 //        if (prefix == null) {
 //            throw new IllegalStateException("mom.i18n.owner 仅支持 auth、mdm、system 或 wms");
@@ -45,12 +47,11 @@ public class I18nJdbcAutoConfiguration {
         if (manager.getDataSource() != dataSource) {
             throw new IllegalStateException("I18n JDBC Store 与本地事务管理器必须使用同一 DataSource");
         }
-        return new JdbcI18nStore(dataSource, "_i18n_message_definition",
-                "_i18n_translation", ids::nextId, clock);
+        return new JdbcI18nStore(dataSource, ids::nextId, clock);
     }
 
     /**
-     * 非 System Owner 使用固定内部缺失译文兜底，不把它当作平台动态默认语言。
+     * 非 System  使用固定内部缺失译文兜底，不把它当作平台动态默认语言。
      */
     @Bean
     @ConditionalOnMissingBean(I18nLocalePolicy.class)

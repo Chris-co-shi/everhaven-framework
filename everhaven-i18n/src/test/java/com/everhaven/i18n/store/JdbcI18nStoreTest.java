@@ -19,16 +19,16 @@ class JdbcI18nStoreTest {
     @Test
     void identifiersMustBeValidatedBeforeAnyConnection() {
         for (String name : List.of("messages; DROP TABLE messages", "messages --", "a.b.c", "\"messages\"", "a b", "a..b", "a\nb", "A", "a".repeat(64))) {
-            assertThatIllegalArgumentException().isThrownBy(() -> store(name, "translations"));
-            assertThatIllegalArgumentException().isThrownBy(() -> store("messages", name));
+            assertThatIllegalArgumentException().isThrownBy(this::store);
+            assertThatIllegalArgumentException().isThrownBy(this::store);
         }
-        store("owner.messages", "owner.translations");
+        store();
         verifyNoInteractions(dataSource);
     }
 
     @Test
     void emptyBatchesDoNotAccessDatabase() {
-        var store = store("messages", "translations");
+        var store = store();
         assertThat(store.translations(List.of(), List.of("zh-CN"))).isEmpty();
         assertThat(store.translations(List.of("1"), List.of())).isEmpty();
         verifyNoInteractions(dataSource);
@@ -37,7 +37,7 @@ class JdbcI18nStoreTest {
     @Test
     void connectionFailureMustPropagate() throws Exception {
         when(dataSource.getConnection()).thenThrow(new SQLException("unavailable", "08006"));
-        var store = store("messages", "translations");
+        var store = store();
         assertThatThrownBy(store::enabledMessages).isInstanceOf(CannotGetJdbcConnectionException.class);
         assertThatThrownBy(() -> store.createMessage("test.key", null, true))
                 .isInstanceOf(CannotGetJdbcConnectionException.class);
@@ -54,7 +54,7 @@ class JdbcI18nStoreTest {
         when(connection.prepareStatement(anyString())).thenReturn(statement);
         when(statement.executeQuery()).thenReturn(result);
         when(result.next()).thenReturn(false);
-        var store = store("messages", "translations");
+        var store = store();
         var ids = java.util.stream.IntStream.range(0, 100).mapToObj(Integer::toString).toList();
         assertThat(store.translations(ids, List.of("zh-CN", "en-US"))).isEmpty();
         verify(connection, times(1)).prepareStatement(anyString());
@@ -64,7 +64,7 @@ class JdbcI18nStoreTest {
         verify(statement).setString(102, "en-US");
     }
 
-    private JdbcI18nStore store(String messages, String translations) {
-        return new JdbcI18nStore(dataSource, messages, translations, () -> "1", Optional::empty, Clock.systemUTC());
+    private JdbcI18nStore store() {
+        return new JdbcI18nStore(dataSource, () -> "1",  Clock.systemUTC());
     }
 }

@@ -1,8 +1,11 @@
 package com.everhaven.i18n.autoconfigure;
 
+import com.everhaven.core.id.IdGenerator;
 import com.everhaven.i18n.store.I18nStore;
 import com.everhaven.i18n.store.JdbcI18nStore;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -80,47 +83,112 @@ class I18nJdbcAutoConfigurationTest {
 
     @Configuration(proxyBeanMethods = false)
     static class TechnicalBeans {
-        @Bean DataSource dataSource() { return mock(DataSource.class); }
-        @Bean DataSourceTransactionManager transactionManager(DataSource source) {
+        @Bean
+        DataSource dataSource() {
+            return mock(DataSource.class);
+        }
+
+        @Bean
+        DataSourceTransactionManager transactionManager(DataSource source) {
             return new DataSourceTransactionManager(source);
         }
-        @Bean IdGenerator ids() { return () -> "1000000000000000001"; }
-        @Bean CurrentActorProvider actors() { return java.util.Optional::empty; }
-        @Bean Clock clock() { return Clock.systemUTC(); }
+
+        @Bean
+        IdGenerator ids() {
+            return () -> "1000000000000000001";
+        }
+
+        //        @Bean CurrentActorProvider actors() { return java.util.Optional::empty; }
+        @Bean
+        Clock clock() {
+            return Clock.systemUTC();
+        }
     }
 
     @Configuration(proxyBeanMethods = false)
     static class CustomStore {
-        @Bean I18nStore store() { return mock(I18nStore.class); }
+        @Bean
+        I18nStore store() {
+            return mock(I18nStore.class);
+        }
     }
 
     @Configuration(proxyBeanMethods = false)
     static class MissingIdBeans {
-        @Bean DataSource dataSource() { return mock(DataSource.class); }
-        @Bean DataSourceTransactionManager transactionManager(DataSource source) {
+        @Bean
+        DataSource dataSource() {
+            return mock(DataSource.class);
+        }
+
+        @Bean
+        DataSourceTransactionManager transactionManager(DataSource source) {
             return new DataSourceTransactionManager(source);
         }
-        @Bean CurrentActorProvider actors() { return java.util.Optional::empty; }
-        @Bean Clock clock() { return Clock.systemUTC(); }
+
+//        @Bean
+//        CurrentActorProvider actors() {
+//            return java.util.Optional::empty;
+//        }
+
+        @Bean
+        Clock clock() {
+            return Clock.systemUTC();
+        }
     }
 
     @Configuration(proxyBeanMethods = false)
     static class MissingTransactionBeans {
-        @Bean DataSource dataSource() { return mock(DataSource.class); }
-        @Bean IdGenerator ids() { return () -> "1000000000000000001"; }
-        @Bean CurrentActorProvider actors() { return java.util.Optional::empty; }
-        @Bean Clock clock() { return Clock.systemUTC(); }
+        @Bean
+        DataSource dataSource() {
+            return mock(DataSource.class);
+        }
+
+        @Bean
+        IdGenerator ids() {
+            return () -> "1000000000000000001";
+        }
+
+//        @Bean
+//        CurrentActorProvider actors() {
+//            return java.util.Optional::empty;
+//        }
+
+        @Bean
+        Clock clock() {
+            return Clock.systemUTC();
+        }
     }
 
     @Configuration(proxyBeanMethods = false)
     static class MismatchedTransactionBeans {
-        @Bean DataSource dataSource() { return mock(DataSource.class); }
-        @Bean DataSource otherDataSource() { return mock(DataSource.class); }
-        @Bean DataSourceTransactionManager transactionManager(DataSource otherDataSource) {
+        @Bean
+        DataSource dataSource() {
+            return mock(DataSource.class);
+        }
+
+        @Bean
+        DataSource otherDataSource() {
+            return mock(DataSource.class);
+        }
+
+        @Bean
+        DataSourceTransactionManager transactionManager(DataSource otherDataSource) {
             return new DataSourceTransactionManager(otherDataSource);
         }
-        @Bean IdGenerator ids() { return () -> "1000000000000000001"; }
-        @Bean CurrentActorProvider actors() { return java.util.Optional::empty; }
-        @Bean Clock clock() { return Clock.systemUTC(); }
+
+        @Bean
+        IdGenerator ids() {
+            return () -> "1000000000000000001";
+        }
+
+//        @Bean
+//        CurrentActorProvider actors() {
+//            return java.util.Optional::empty;
+//        }
+
+        @Bean
+        Clock clock() {
+            return Clock.systemUTC();
+        }
     }
 }
