@@ -1,9 +1,11 @@
 package com.everhaven.i18n.resolver;
 
+import com.everhaven.core.i18n.I18nMessageResolver;
 import com.everhaven.i18n.model.I18nMessage;
 import com.everhaven.i18n.model.I18nTranslation;
 import com.everhaven.i18n.runtime.I18nLocalePolicy;
 import com.everhaven.i18n.store.I18nStore;
+import lombok.RequiredArgsConstructor;
 
 import java.text.MessageFormat;
 import java.util.List;

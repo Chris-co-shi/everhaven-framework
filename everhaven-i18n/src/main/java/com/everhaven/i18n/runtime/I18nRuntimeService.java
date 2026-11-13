@@ -4,6 +4,8 @@ import com.everhaven.i18n.model.I18nBundle;
 import com.everhaven.i18n.model.I18nMessage;
 import com.everhaven.i18n.model.I18nTranslation;
 import com.everhaven.i18n.store.I18nStore;
+import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
 import java.util.List;

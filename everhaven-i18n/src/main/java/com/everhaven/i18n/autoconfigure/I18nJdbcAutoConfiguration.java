@@ -1,8 +1,17 @@
 package com.everhaven.i18n.autoconfigure;
 
+import com.everhaven.core.id.IdGenerator;
 import com.everhaven.i18n.runtime.I18nLocalePolicy;
 import com.everhaven.i18n.runtime.LocalBaseLocalePolicy;
 import com.everhaven.i18n.store.I18nStore;
+import com.everhaven.i18n.store.JdbcI18nStore;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.PlatformTransactionManager;
 
 
 import javax.sql.DataSource;

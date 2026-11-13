@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.everhaven</groupId>
         <artifactId>everhaven-framework</artifactId>
-        <version>${project.version}</version>
+        <version>1.0.0</version>
     </parent>
 
     <artifactId>everhaven-core</artifactId>

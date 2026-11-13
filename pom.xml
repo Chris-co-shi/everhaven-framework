@@ -6,7 +6,7 @@
 
     <groupId>com.everhaven</groupId>
     <artifactId>everhaven-framework</artifactId>
-    <version>${project.version}</version>
+    <version>1.0.0</version>
     <packaging>pom</packaging>
     <modules>
         <module>everhaven-core</module>
