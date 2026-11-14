@@ -5,6 +5,7 @@ import com.everhaven.i18n.model.I18nMessage;
 import com.everhaven.i18n.model.I18nTranslation;
 import com.everhaven.i18n.store.I18nStore;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
@@ -20,6 +21,7 @@ import java.util.stream.Collectors;
  * 请求语言缺失时回退本地 base Locale，再回退稳定 messageKey；数据库故障直接失败。</p>
  */
 @RequiredArgsConstructor
+
 public class I18nRuntimeService {
     private final I18nStore store;
     private final I18nLocalePolicy locales;

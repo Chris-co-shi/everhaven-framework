@@ -1,5 +1,6 @@
 package com.everhaven.i18n.management;
 
+import com.everhaven.i18n.runtime.I18nRuntimeService;
 import lombok.RequiredArgsConstructor;
 import com.everhaven.i18n.model.I18nMessage;
 import com.everhaven.i18n.model.I18nTranslation;
@@ -7,8 +8,7 @@ import com.everhaven.i18n.runtime.I18nChangePublisher;
 import com.everhaven.i18n.runtime.I18nLocalePolicy;
 import com.everhaven.i18n.store.I18nStore;
 import com.everhaven.i18n.validation.I18nRules;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.dao.DuplicateKeyException;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -32,13 +32,9 @@ public class I18nManagementService {
     @Transactional
     public I18nMessage createMessage(String messageKey, String description, Boolean enabled) {
         String key = I18nRules.messageKey(messageKey);
-        try {
-            I18nMessage created = store.createMessage(key, I18nRules.description(description), enabled == null || enabled);
-            changes.bundleChanged("*");
-            return created;
-        } catch (DuplicateKeyException exception) {
-            throw new I18nFailure(I18nFailure.Kind.CONFLICT, "i18n.message_key_conflict");
-        }
+        I18nMessage created = store.createMessage(key, I18nRules.description(description), enabled == null || enabled);
+        changes.bundleChanged("*");
+        return created;
     }
 
     /** 按乐观版本修改说明和启停，不修改稳定 Key。 */
@@ -104,11 +100,7 @@ public class I18nManagementService {
         I18nTranslation saved;
         if (current == null) {
             if (version != null && version != 0) throw new I18nFailure(I18nFailure.Kind.CONFLICT, "i18n.stale_version");
-            try {
-                saved = store.createTranslation(message.id(), locale, text);
-            } catch (DataIntegrityViolationException exception) {
-                throw new I18nFailure(I18nFailure.Kind.CONFLICT, "i18n.stale_version");
-            }
+            saved = store.createTranslation(message.id(), locale, text);
         } else {
             long expected = I18nRules.version(version);
             if (current.version() != expected || !store.updateTranslation(current.id(), text, expected)) {
