@@ -17,7 +17,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
-class DefaultI18nMessageResolverTest {
+class StoreI18NMessageResolverTest {
 
     @Test
     void ownerStoreMustResolveCompleteStableKey() {
@@ -30,9 +30,9 @@ class DefaultI18nMessageResolverTest {
                 new I18nTranslation("t2", "m1", "zh-CN", "物料 {0} 不存在", 0, Instant.EPOCH)
         ));
 
-        I18nMessageResolver framework = (key, locale, args) -> key;
-        DefaultI18nMessageResolver resolver = new DefaultI18nMessageResolver(
-                store, locales(), framework);
+//        I18nMessageResolver framework = (key, locale, args) -> key;
+        StoreI18nMessageResolver resolver = new StoreI18nMessageResolver(
+                store, locales());
 
         assertThat(resolver.resolve("mdm.material.error.not_found", Locale.US, "M-001"))
                 .isEqualTo("Material M-001 does not exist");
@@ -49,8 +49,8 @@ class DefaultI18nMessageResolverTest {
                 new I18nTranslation("t1", "m1", "zh-CN", "物料不存在", 0, Instant.EPOCH)
         ));
 
-        DefaultI18nMessageResolver resolver = new DefaultI18nMessageResolver(
-                store, locales(), (key, locale, args) -> key);
+        StoreI18nMessageResolver resolver = new StoreI18nMessageResolver(
+                store, locales());
 
         assertThat(resolver.resolve("mdm.material.error.not_found", Locale.GERMANY))
                 .isEqualTo("物料不存在");
@@ -59,9 +59,8 @@ class DefaultI18nMessageResolverTest {
     @Test
     void frameworkMessageMustStayOnClasspathResolver() {
         I18nStore store = mock(I18nStore.class);
-        DefaultI18nMessageResolver resolver = new DefaultI18nMessageResolver(
-                store, locales(),
-                (key, locale, args) -> "classpath:" + key);
+        StoreI18nMessageResolver resolver = new StoreI18nMessageResolver(
+                store, locales());
 
         assertThat(resolver.resolve("framework.web.invalid_request", Locale.US))
                 .isEqualTo("classpath:framework.web.invalid_request");
@@ -82,9 +81,8 @@ class DefaultI18nMessageResolverTest {
                         new I18nTranslation("2002", "1001", "zh-CN", "未找到", 0, Instant.EPOCH)));
         when(store.translations(List.of("1001"), List.of("zh-CN"))).thenReturn(List.of(
                 new I18nTranslation("2002", "1001", "zh-CN", "未找到", 0, Instant.EPOCH)));
-        DefaultI18nMessageResolver resolver = new DefaultI18nMessageResolver(store,
-                locales(),
-                (key, locale, args) -> key);
+        StoreI18nMessageResolver resolver = new StoreI18nMessageResolver(store,
+                locales());
 
         assertThat(resolver.resolve("mdm.error.not_found", Locale.US)).isEqualTo("Not found");
         assertThat(resolver.resolve("mdm.error.not_found", Locale.US)).isEqualTo("Resource missing");

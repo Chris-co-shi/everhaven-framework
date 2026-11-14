@@ -7,12 +7,18 @@ package com.everhaven.i18n.runtime;
  * 并使用本地配置的 base Locale。调用不得每次远程请求 System。</p>
  */
 public interface I18nLocalePolicy {
-    /** @return 规范化的可保存 BCP 47 Locale；非法输入抛出 IllegalArgumentException */
+    /**
+     * @return 规范化的可保存 BCP 47 Locale；非法输入抛出 IllegalArgumentException
+     */
     String requireLocale(String localeCode);
 
-    /** @return 请求 Locale 实际可使用的 Locale；不支持时回退 base */
+    /**
+     * @return 请求 Locale 实际可使用的 Locale；不支持时回退 base
+     */
     String effectiveLocale(String requestedLocale);
 
-    /** @return 本服务配置的 base/default Locale */
+    /**
+     * @return 本服务配置的 base/default Locale
+     */
     String baseLocale();
 }

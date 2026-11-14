@@ -1,14 +1,12 @@
 package com.everhaven.i18n.management;
 
-import com.everhaven.i18n.runtime.I18nRuntimeService;
-import lombok.RequiredArgsConstructor;
 import com.everhaven.i18n.model.I18nMessage;
 import com.everhaven.i18n.model.I18nTranslation;
 import com.everhaven.i18n.runtime.I18nChangePublisher;
 import com.everhaven.i18n.runtime.I18nLocalePolicy;
 import com.everhaven.i18n.store.I18nStore;
 import com.everhaven.i18n.validation.I18nRules;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -26,9 +24,10 @@ public class I18nManagementService {
     private final I18nLocalePolicy locales;
     private final I18nChangePublisher changes;
 
-    
 
-    /** 创建当前 Owner 的不可改稳定键，重复 Key 返回冲突。 */
+    /**
+     * 创建当前 Owner 的不可改稳定键，重复 Key 返回冲突。
+     */
     @Transactional
     public I18nMessage createMessage(String messageKey, String description, Boolean enabled) {
         String key = I18nRules.messageKey(messageKey);
@@ -37,7 +36,9 @@ public class I18nManagementService {
         return created;
     }
 
-    /** 按乐观版本修改说明和启停，不修改稳定 Key。 */
+    /**
+     * 按乐观版本修改说明和启停，不修改稳定 Key。
+     */
     @Transactional
     public I18nMessage updateMessage(String id, String description, Boolean enabled, Long version) {
         if (enabled == null) throw new IllegalArgumentException("enabled 不能为空");
@@ -45,19 +46,23 @@ public class I18nManagementService {
         long expected = I18nRules.version(version);
         if (current.version() != expected || !store.updateMessage(current.id(),
                 I18nRules.description(description), enabled, expected)) {
-            throw new I18nFailure(I18nFailure.Kind.CONFLICT, "i18n.stale_version");
+            throw new I18nFailure(I18nFailure.Kind.CONFLICT, "framework.i18n.stale_version");
         }
         if (current.enabled() != enabled) changes.bundleChanged("*");
         return requireMessage(id, false);
     }
 
-    /** 返回当前 Owner 的全部定义，包含停用项；不跨服务查询。 */
+    /**
+     * 返回当前 Owner 的全部定义，包含停用项；不跨服务查询。
+     */
     @Transactional(readOnly = true)
     public List<I18nMessage> messages() {
         return store.messages();
     }
 
-    /** 返回单消息全部译文，内部 ID 不作为跨服务引用。 */
+    /**
+     * 返回单消息全部译文，内部 ID 不作为跨服务引用。
+     */
     @Transactional(readOnly = true)
     public List<I18nTranslation> translations(String messageId) {
         return store.translations(requireMessage(messageId, false).id());
@@ -65,8 +70,9 @@ public class I18nManagementService {
 
     /**
      * 查询当前 Owner 中精确相同的译文 Key，仅用于前端提醒；不会锁定文本或阻止保存。
-     * @param messageId 正在编辑的消息 ID
-     * @param localeCode BCP 47 Locale
+     *
+     * @param messageId   正在编辑的消息 ID
+     * @param localeCode  BCP 47 Locale
      * @param messageText 待保存原文
      * @return 其他使用相同译文的稳定 Key
      */
@@ -92,22 +98,23 @@ public class I18nManagementService {
         for (I18nTranslation translation : existing) {
             if (!translation.localeCode().equals(locale)
                     && !I18nRules.placeholders(translation.messageText()).equals(positions)) {
-                throw new I18nFailure(I18nFailure.Kind.CONFLICT, "i18n.placeholder_mismatch");
+                throw new I18nFailure(I18nFailure.Kind.CONFLICT, "framework.i18n.placeholder_mismatch");
             }
         }
         I18nTranslation current = existing.stream()
                 .filter(item -> item.localeCode().equals(locale)).findFirst().orElse(null);
         I18nTranslation saved;
         if (current == null) {
-            if (version != null && version != 0) throw new I18nFailure(I18nFailure.Kind.CONFLICT, "i18n.stale_version");
+            if (version != null && version != 0)
+                throw new I18nFailure(I18nFailure.Kind.CONFLICT, "framework.i18n.stale_version");
             saved = store.createTranslation(message.id(), locale, text);
         } else {
             long expected = I18nRules.version(version);
             if (current.version() != expected || !store.updateTranslation(current.id(), text, expected)) {
-                throw new I18nFailure(I18nFailure.Kind.CONFLICT, "i18n.stale_version");
+                throw new I18nFailure(I18nFailure.Kind.CONFLICT, "framework.i18n.stale_version");
             }
             saved = store.translations(message.id()).stream().filter(item -> item.localeCode().equals(locale)).findFirst()
-                    .orElseThrow(() -> new I18nFailure(I18nFailure.Kind.NOT_FOUND, "i18n.translation_not_found"));
+                    .orElseThrow(() -> new I18nFailure(I18nFailure.Kind.NOT_FOUND, "framework.i18n.translation_not_found"));
         }
         changes.bundleChanged(locale.equals(locales.baseLocale()) ? "*" : locale);
         return saved;
@@ -115,7 +122,7 @@ public class I18nManagementService {
 
     private I18nMessage requireMessage(String id, boolean lock) {
         I18nMessage message = store.message(I18nRules.id(id), lock);
-        if (message == null) throw new I18nFailure(I18nFailure.Kind.NOT_FOUND, "i18n.message_not_found");
+        if (message == null) throw new I18nFailure(I18nFailure.Kind.NOT_FOUND, "framework.i18n.message_not_found");
         return message;
     }
 }
