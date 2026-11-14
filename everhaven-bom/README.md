@@ -1,24 +1,32 @@
 # everhaven-bom
 
-> **当前状态：保留的 Maven 模块占位；未形成有效的依赖版本管理清单。**
+> **模块定位**：Maven BOM，管理已引用的 Spring Boot 依赖版本及 EverHaven Core 版本。  
+> **当前状态**：具备实际 \`dependencyManagement\` 条目；独立使用与多模块构建流程尚未完成验收。
 
 [← 返回项目首页](../README.md) · [查看 POM](pom.xml)
 
-## 职责
+## 当前实际内容
 
-BOM（Bill of Materials）适合在多个真正的消费者需要**统一管理依赖版本**时提供版本约束。
+[现有 POM](pom.xml) 声明了：
 
-当前 [`pom.xml`](pom.xml) 只有 `groupId`、`artifactId`、`version` 和 Java 编译属性；**没有 `dependencyManagement` 版本清单，也没有经验证的导入/发布流程**。
+- \`org.springframework.boot:spring-boot-dependencies:4.1.2\`（通过 \`type=pom\` / \`scope=import\` 导入）。
+- \`com.everhaven:everhaven-core:1.0.0\` 版本管理条目。
 
-因此：
+它**不是空白占位 BOM**，但也不意味着所有第三方依赖都已受控或兼容性已经验证。
 
-- 不要把当前模块宣传为可直接应用的第三方依赖版本平台。
-- 不要仅因为“Framework 应该有 BOM”就添加一批未使用的依赖。
-- 在真实多个模块出现共享版本管理需求时，再明确受管坐标、版本兼容、导入方式与回归证据。
-- 配置 Maven BOM 时，需要单独核查 `type=pom` / `scope=import` 的消费者用法及发布链路。
+## 重要的 Maven 构建边界
 
-## 验收前提
+根 [\`pom.xml\`](../pom.xml) 当前在 \`dependencyManagement\` 导入本 BOM，**但根 \`<modules>\` 只有 \`everhaven-core\`、\`everhaven-i18n\`，不包含 \`everhaven-bom\`**。因此全新本地仓库可能无法单靠 \`mvn -pl everhaven-i18n -am verify\` 解析这一 BOM。
 
-至少给出实际消费模块、版本对齐收益、有效的 Maven dependency tree / 构建证据，并确认该 BOM 与父 POM 的职责关系。
+建议先执行（命令尚未在此次文档修改中实测）：
 
-文档分层和维护要求见 [AGENTS.md](../AGENTS.md)。本文件描述当前事实，不代表 BOM 功能已获实施批准。
+\`\`\`bash
+mvn -f everhaven-bom/pom.xml install
+mvn -pl everhaven-i18n -am clean verify
+\`\`\`
+
+后续若调整 Reactor 与 BOM 的关系，应一并更新根 README 与本模块说明，并提供可复现的构建证据。POM 中的 \`1.0.0\` 不是稳定发布证明。
+
+## 扩展原则
+
+只有出现真实共享版本管理需要，才补充新的 dependencyManagement 条目。不要把 BOM 变成无人使用的全量依赖清单，也不要将构建命令写成已验证事实。

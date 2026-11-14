@@ -12,5 +12,5 @@
 
 - `everhaven-core` should be small and infrastructure independent. Do not add thread pools, virtual-thread executors, Spring-specific contexts, Web adapters, data access, or business models by default.
 - Prefer JDK/native interfaces; introduce shared abstractions only after identifying real consumers, ownership and failure semantics.
-- `everhaven-bom` is currently a placeholder. Do not present it as an established dependency-version catalog.
+- `everhaven-bom` imports Spring Boot dependency management and declares a Core version; however, its independent build and consumption are not yet validated, and it is not currently in the root Reactor modules. Keep the BOM README accurate.
 - The active learning protocol (for study/verification work) lives in Notion: https://app.notion.com/p/412cd4dc1e9081b581aaf941c64eae17 . This file is a short repository-specific convention, not a copy or replacement of the protocol.
