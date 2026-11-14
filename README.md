@@ -20,7 +20,7 @@
 **当前工程方向**：优先审查、完善 Framework；旧 WMS 的业务实现不作为新 WMS 的默认复用基线。旧仓库仅在出现具体业务或工程问题时作为参考。没有生产用户与实际业务验证的代码，不应直接称为可复用的成熟产品能力；公共组件同样要经消费者与运行测试检验。
 
 > [!IMPORTANT]
-> **状态：i18n 本轮设计审查已收束，整仓仍属 Work in Progress。** 源码存在 ≠ 构建通过 ≠ 集成测试通过 ≠ 生产可用。当前版本号 \`1.0.0\` 只是 POM 坐标，不代表已经稳定发布。
+> **状态：i18n 本轮设计审查已收束，整仓仍属 Work in Progress。** 源码存在 ≠ 构建通过 ≠ 集成测试通过 ≠ 生产可用。当前版本号 `1.0.0` 只是 POM 坐标，不代表已经稳定发布。
 
 ## 🧭 模块导航
 
@@ -36,7 +36,7 @@
 
 ## 🧱 代码结构与装配边界
 
-\`\`\`text
+```text
 everhaven-framework/
 ├── README.md
 ├── AGENTS.md
@@ -53,10 +53,10 @@ everhaven-framework/
     └── src/main/
         ├── java/com/everhaven/i18n/
         └── resources/i18n/framework-messages*.properties
-\`\`\`
+```
 
 - **Core 定义契约**：不引入 Spring、数据库或 Web 基础设施。
-- **I18n 提供实现**：Classpath 与 Store 解析器独立；业务消息 Key 不通过 \`framework.\` 等前缀自动路由。
+- **I18n 提供实现**：Classpath 与 Store 解析器独立；业务消息 Key 不通过 `framework.` 等前缀自动路由。
 - **宿主负责装配与资源**：数据源、事务管理器、ID / Clock、Resolver 的选择及 HTTP / 后台入口均不由 Core 决定。
 - **不预付架构复杂度**：不为尚未出现的第三种翻译来源增加 Router、策略注册表或责任链。
 
@@ -64,7 +64,7 @@ everhaven-framework/
 
 需要 JDK 25 和 Maven；当前仓库不带 Maven Wrapper。
 
-\`\`\`bash
+```bash
 git clone https://github.com/Chris-co-shi/everhaven-framework.git
 cd everhaven-framework
 java -version
@@ -75,9 +75,9 @@ mvn -f everhaven-bom/pom.xml install
 
 # Reactor：Core + I18n 及其模块依赖
 mvn -pl everhaven-i18n -am clean verify
-\`\`\`
+```
 
-> 以上是**建议执行的命令**，不是本次文档修改中已通过的构建记录。构建失败应根据实际 Maven 输出定位；不能将 \`-DskipTests\` 视作测试通过的证据。具体配置与待验证风险见 [I18n README](everhaven-i18n/README.md)。
+> 以上是**建议执行的命令**，不是本次文档修改中已通过的构建记录。构建失败应根据实际 Maven 输出定位；不能将 `-DskipTests` 视作测试通过的证据。具体配置与待验证风险见 [I18n README](everhaven-i18n/README.md)。
 
 ## ✅ 工程原则与成熟度
 
