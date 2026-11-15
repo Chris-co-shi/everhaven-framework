@@ -1,6 +1,6 @@
 # everhaven-core
 
-> **模块定位** · 与 Spring / Web / 数据库无关的最小 Java 契约。  
+> **模块定位** · 不依赖 Spring、Web 运行时和数据库实现的最小 Java 契约；包含少量纯数据 HTTP 协议类型。  
 > **当前阶段** · 已被独立 i18n 模块引用；尚未完成跨应用集成验收。
 
 [← 返回项目首页](../README.md) · [查看源代码](src/main/java/com/everhaven/core)
@@ -11,8 +11,8 @@
 
 `everhaven-core` 只承载**有真实消费者、语义稳定、无需特定基础设施即可理解的共享类型**。
 
-- **放在 Core**：少量稳定的值类型、通用契约、与运行环境无关的不变量。
-- **不放在 Core**：请求 Filter、Spring Security、ORM、Redis、线程池、虚拟线程执行器、日志/追踪实现、事务与任何 WMS 业务模型。
+- **放在 Core**：少量稳定的值类型、通用契约、与运行环境无关的不变量；`Result<T>` 作为自有 JSON API 的**纯数据响应契约**是有意保留的边界例外。
+- **不放在 Core**：请求 Filter、Spring Security、Jackson Serializer/配置、ORM、Redis、线程池、虚拟线程执行器、日志/追踪实现、事务与任何 WMS 业务模型。
 - **默认使用原生能力**：JDK 已经解决的问题不再重复发明一层框架。
 - **不以代码存在证明已交付**：有源文件 ≠ 有可编译 API ≠ 有消费者 ≠ 经过运行验证。
 
@@ -24,7 +24,7 @@
 | --- | --- | --- | --- |
 | [`error`](src/main/java/com/everhaven/core/error/ErrorCode.java) | `ErrorCode` | **有效源码** | 统一机器错误码、消息 Key 和默认消息；HTTP 映射由上层处理 |
 | [`i18n`](src/main/java/com/everhaven/core/i18n/I18nMessageResolver.java) | `I18nMessageResolver` | **有效源码** | 只定义翻译解析 SPI；具体 Classpath/Store 实现位于 everhaven-i18n |
-| [`page`](src/main/java/com/everhaven/core/page/PageQuery.java) | `PageQuery<T>`、[`PageResult<T>`](src/main/java/com/everhaven/core/page/PageResult.java) | **有效源码** | 不绑定数据库分页框架；参数默认值和结果一致性待审查 |
+| [`entity` — 响应](src/main/java/com/everhaven/core/entity/Result.java) | `Result<T>` | **有效源码** | 自有普通 JSON API 的 `code/message/data` 信封；不负责 HTTP 异常映射或自动包装 |\n| [`entity` — 分页](src/main/java/com/everhaven/core/entity/PageQuery.java) | `PageQuery<T>`、[`PageResult<T>`](src/main/java/com/everhaven/core/entity/PageResult.java) | **有效源码** | 与 ORM/HTTP 无关的分页契约；参数默认值和结果一致性待审查 |
 | [`id`](src/main/java/com/everhaven/core/id/IdGenerator.java) | `IdGenerator` | **有效源码** | 定义 `String nextId()`；十进制 ID 的约束尚待验证 |
 | [`security`](src/main/java/com/everhaven/core/security) | `AuditActor` 等 | **源码整体注释** | 旧审计模型草案；当前不提供可用 Java 类型 |
 | [`context`](src/main/java/com/everhaven/core/context) | `CorrelationContext` 等 | **源码整体注释** | 旧请求关联/幂等 Header 草案；当前不提供可用 Java 类型 |
@@ -49,7 +49,15 @@
 
 **已发现消费者**：[`everhaven-i18n`](../everhaven-i18n/README.md) 的 Classpath / Store Resolver 均实现此 SPI；真实业务宿主的调用与集成验收仍待证明。
 
-### `page` — 分页契约（存在已知问题）
+### `entity.Result<T>` — 自有 JSON API 统一信封
+
+[`Result<T>`](src/main/java/com/everhaven/core/entity/Result.java) 已随当前提交移入 Core，字段为 `code`、`message`、`data`；成功机器码为 `"0"`，成功文案默认为 `"success"`，`data` 可为空。`Result` 仅表达 **Controller/API 响应协议**，不应成为 Application 层所有方法的返回类型。
+
+- **已决策**：自有普通 JSON API 统一使用 `Result<T>`，分页返回可直接使用 `Result<PageResult<T>>`。
+- **协议例外**：文件下载、SSE、OAuth2/OIDC 等规范化端点或非 JSON 响应，遵循其自身协议，不强制包装。
+- **尚未实现**：Core 不负责 `@RestControllerAdvice`、Validation 异常映射、Spring Security 401/403 响应适配、HTTP 状态码或 Controller 自动包装。这些由实际 Web 宿主处理并测试，异常的 HTTP Status 不应全部伪装成 200。
+
+### `entity.PageQuery` / `entity.PageResult` — 分页契约（存在已知问题）
 
 `PageQuery<T>` 接收 `params`、`pageNo`、`pageSize`。**当前实际代码会把小于 1 的页码改为 1，把小于 1 的页大小改为 10**；它不拒绝 `params == null`。
 
@@ -64,6 +72,22 @@
 `IdGenerator` 目前只定义返回字符串 ID 的接口，注释却要求“十进制字符串 ID”，并残留旧 MOM 术语。
 
 **待确认**：这是实际持久化契约，还是既有实现的偶然约束；如果只有一个消费者，优先在消费者所在模块管理。
+
+### JSON 数据协议决策（2026-11-15；尚未提供序列化配置）
+
+**Core 只定义 Java 数据契约，不依赖 Jackson 或 Spring MVC。** JSON 由具体 Spring Boot 宿主的消息转换器完成；先用真实 API 测试验证默认行为，再决定是否需要宿主的 `config/json` 配置。
+
+| 议题 | V1 约定 / 判断 | 不应采取的做法 |
+| --- | --- | --- |
+| ID | 数据库可使用 `BIGINT`；Java 内部按领域/持久化选择 `Long` 或 `String`；**对前端暴露的大整数 ID 使用 JSON 字符串**，避免 JavaScript 安全整数精度问题。 | 为解决 ID 问题而全局将所有 `Long` 转为字符串。 |
+| 绝对时间 | 创建/更新时间等时间点使用 `Instant`，对外采用明确 UTC 偏移的 ISO 8601 表示；**前端按用户时区展示**。`LocalDate` 等业务日历日期不强制转 UTC 瞬间。 | 将所有日期时间统一格式化为无时区的本地字符串，或提前增加日期转换模块。 |
+| `BigDecimal` | Java 侧使用精确类型；需要 JavaScript 端精确十进制运算/保真的字段，按 API 契约采用 JSON 字符串并配合前端精确数值方案；普通数值可保留 JSON Number。 | 假设 Java `BigDecimal` 序列化成 JSON Number 后，前端 `number` 就一定无精度损失。 |
+| Enum | 业务 API 需要稳定对外值时定义独立 Code 或 DTO 映射；由业务决定，无统一强制 `CodeEnum<T>` 接口。 | 全局强制枚举 `ordinal()` 或固定 Code 接口。 |
+| Null | 保留缺失、`null`、空集合、零值等不同语义；按业务 API 明确约定。 | 全局把 `null` 自动转为空字符串、零或空集合。 |
+
+**当前实现边界**：源码未提供自定义 ID / 时间 / Decimal Serializer、Jackson 全局配置、`everhaven-json` 模块或独立 `everhaven-webmvc`。只有多个真实宿主出现相同配置与验证需求时，才评估提取可选 JSON 支持模块；不能仅因约定已经写入文档就认为序列化行为已生效。
+
+**最小验收证据**：大整数 ID 前端接收不丢位；同一个 `Instant` 在不同时区显示仍代表同一时间点；高精度十进制值端到端无意外舍入；Enum 对外 Code 稳定；`null`/缺失含义在实际 API 中可区分。
 
 ### `security` 与 `context` — 暂存审查资料
 

@@ -15,9 +15,9 @@
 | [I18nRuntimeService](src/main/java/com/everhaven/i18n/runtime/I18nRuntimeService.java) | 批量加载当前 Owner 的启用消息，构建不可变 Bundle | HTTP Controller、JVM 缓存 |
 | [I18nManagementService](src/main/java/com/everhaven/i18n/management/I18nManagementService.java) | 创建/更新消息与译文，校验占位符、声明事务边界 | 自建数据库连接池或事务管理器 |
 | [I18nStore](src/main/java/com/everhaven/i18n/store/I18nStore.java) / [JdbcI18nStore](src/main/java/com/everhaven/i18n/store/JdbcI18nStore.java) | 定义当前 Owner 的持久化契约、提供可选 JDBC 实现 | Schema 迁移、跨服务查询 |
-| MVC / 应用宿主（不在本模块） | Bean 装配、异常来源识别、HTTP/授权入口、数据源和事务基础设施 | 重新实现以上 i18n 用例 |
+| 应用宿主 / i18n 专属 HTTP Adapter（不在本模块） | Bean 装配、异常来源识别、i18n HTTP/授权入口、数据源和事务基础设施 | 重新实现以上 i18n 用例 |
 
-**已确定的设计取舍**：只有两种明确的消息来源，不增加 Resolver Router、动态策略注册表或责任链。由**已知异常来源或调用上下文**显式选择解析器，不能仅根据 `framework.*` 前缀推断；数据库中即使存在同名 Key，也应保持相互独立。
+**已确定的 Web 边界**：不为旧 MOM 中的 i18n Controller 保留一个通用 `everhaven-webmvc` 模块；当多个应用确实需要相同的 i18n HTTP 端点时，再评估可选的 i18n 专属 Web Adapter。该 Adapter 是职责候选，**当前未创建 Maven 模块，也没有内置 Controller**。\n\n**已确定的设计取舍**：只有两种明确的消息来源，不增加 Resolver Router、动态策略注册表或责任链。由**已知异常来源或调用上下文**显式选择解析器，不能仅根据 `framework.*` 前缀推断；数据库中即使存在同名 Key，也应保持相互独立。
 
 ```mermaid
 flowchart TD

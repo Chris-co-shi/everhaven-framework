@@ -26,7 +26,7 @@
 
 | 模块 | 当前职责 | 文档 |
 | --- | --- | --- |
-| **everhaven-core** | 与 Spring / Web / 数据库无关的错误码、国际化解析 SPI、分页和 ID 契约 | [Core README](everhaven-core/README.md) |
+| **everhaven-core** | 不依赖 Spring Web 实现的纯 Java 契约：错误码、i18n SPI、分页、`Result<T>`、ID 接口 | [Core README](everhaven-core/README.md) |
 | **everhaven-i18n** | Framework classpath 技术消息；业务数据库消息解析、Locale / 译文管理、Runtime Bundle、Store SPI 与可选 JDBC 实现 | [I18n README](everhaven-i18n/README.md) |
 | **everhaven-bom** | 引入 Spring Boot 依赖版本管理，并声明 Core 版本；尚未证实完整独立消费与构建流程 | [BOM README](everhaven-bom/README.md) |
 | **AGENTS.md** | 项目文档归属、证据标准和协作边界 | [协作约定](AGENTS.md) |
@@ -55,10 +55,23 @@ everhaven-framework/
         └── resources/i18n/framework-messages*.properties
 ```
 
-- **Core 定义契约**：不引入 Spring、数据库或 Web 基础设施。
+- **Core 定义契约**：不引入 Spring、数据库或 Web 基础设施；`Result<T>` 是纯数据 HTTP JSON 信封的明确例外，不是 Application 层业务返回类型。
 - **I18n 提供实现**：Classpath 与 Store 解析器独立；业务消息 Key 不通过 `framework.` 等前缀自动路由。
 - **宿主负责装配与资源**：数据源、事务管理器、ID / Clock、Resolver 的选择及 HTTP / 后台入口均不由 Core 决定。
 - **不预付架构复杂度**：不为尚未出现的第三种翻译来源增加 Router、策略注册表或责任链。
+
+## 🧩 Web 与 JSON 复用裁决（2026-11-15）
+
+| 议题 | 当前决策 |
+| --- | --- |
+| WebMVC 模块 | **暂不建立 `everhaven-webmvc`**：旧 MOM 的通用 Web 能力较少，不因历史模块存在就直接迁移。 |
+| 公共 API 契约 | `Result<T>`、`PageQuery<T>`、`PageResult<T>` 已位于 Core；**自有普通 JSON API** 约定统一使用 `Result<T>`。 |
+| HTTP 适配 | Validation、异常到 HTTP/Result 的映射、Security 401/403 入口等由宿主应用负责；文件下载、SSE、OAuth2/OIDC 标准端点不机械包装为 JSON 信封。 |
+| 功能专属接口 | i18n 的管理/运行时 HTTP Controller 按实际复用需求提供专属 Adapter；**Code Rule 定位为业务工具，不纳入 EverHaven Framework**。 |
+| JSON 行为 | 先在宿主应用定义和验证 ID、时间、精度、Enum、Null 等协议规则，优先使用 Spring Boot / Jackson 原生机制；暂不建立 `everhaven-json`。 |
+| 后续提取条件 | 当多个真实应用重复相同的 HTTP/JSON 适配实现，并有可检查的集成测试后，再评估独立支持模块。 |
+
+具体数据契约及尚待验证项见 [Core README](everhaven-core/README.md)；i18n HTTP 边界见 [I18n README](everhaven-i18n/README.md)。本表是**设计决策与已核对源码的区分记录**，并不表示 JSON 配置或 HTTP 统一异常适配已实现。
 
 ## 🚀 本地构建入口
 
