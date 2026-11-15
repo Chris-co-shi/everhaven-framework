@@ -1,4 +1,4 @@
-package com.everhaven.core.page;
+package com.everhaven.core.entity;
 
 import java.util.List;
 import java.util.Objects;

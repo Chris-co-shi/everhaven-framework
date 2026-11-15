@@ -1,4 +1,4 @@
-package com.everhaven.core.page;
+package com.everhaven.core.entity;
 
 /**
  * 平台统一分页用例请求。

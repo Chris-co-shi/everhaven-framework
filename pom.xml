@@ -11,6 +11,7 @@
     <modules>
         <module>everhaven-core</module>
         <module>everhaven-i18n</module>
+        <module>everhaven-webmvc</module>
     </modules>
 
     <properties>
