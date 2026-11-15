@@ -34,7 +34,12 @@
         </dependencies>
     </dependencyManagement>
 
-
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/chris-co-shi/everhaven-framework</url>
+        </repository>
+    </distributionManagement>
     <build>
         <plugins>
             <plugin>

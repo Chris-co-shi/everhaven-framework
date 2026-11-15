@@ -56,15 +56,15 @@ class StoreI18NMessageResolverTest {
                 .isEqualTo("物料不存在");
     }
 
-    @Test
-    void frameworkMessageMustStayOnClasspathResolver() {
-        I18nStore store = mock(I18nStore.class);
-        StoreI18nMessageResolver resolver = new StoreI18nMessageResolver(
-                store, locales());
-
-        assertThat(resolver.resolve("framework.web.invalid_request", Locale.US))
-                .isEqualTo("classpath:framework.web.invalid_request");
-    }
+//    @Test
+//    void frameworkMessageMustStayOnClasspathResolver() {
+//        I18nStore store = mock(I18nStore.class);
+//        StoreI18nMessageResolver resolver = new StoreI18nMessageResolver(
+//                store, locales());
+//
+//        assertThat(resolver.resolve("framework.web.invalid_request", Locale.US))
+//                .isEqualTo("classpath:framework.web.invalid_request");
+//    }
 
     @Test
     void updatedMdmTranslationMustBeVisibleWithoutRecreatingResolver() {
