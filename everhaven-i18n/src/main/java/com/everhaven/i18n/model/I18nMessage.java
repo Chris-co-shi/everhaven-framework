@@ -1,16 +1,16 @@
 package com.everhaven.i18n.model;
 
-import java.time.Instant;
-
 /**
- * Framework 可理解的消息定义，不包含任何服务的数据库列映射。
+ * 国际化消息定义，不包含宿主的持久化主键或审计字段。
  *
- * <p>稳定身份是当前 Owner 内的 messageKey；技术 ID 仅供当前服务管理用例定位。
- * 本记录不可变、可并发共享；数据库不可用时由 Store 显式失败。</p>
+ * <p>消息以当前 Owner 内唯一且不可变的 {@code messageKey} 标识。
+ * 上下文用于辅助理解和翻译；启停状态决定消息是否参与运行时解析。</p>
  *
- * @param messageKey Owner 内唯一且不可改的稳定键
- * @param context 文本
- * @param enabled 是否进入 Runtime
+ * @param <ID> 当前未使用的泛型参数，待持久化 SPI 重构时收敛
+ * @param messageKey 当前 Owner 内唯一且不可变的消息键
+ * @param context 翻译上下文，用于说明消息的业务含义和使用场景
+ * @param enabled 是否参与运行时消息解析和 Bundle 构建
+ * @param version 当前消息的编辑版本，用于检测并发修改；并发控制由 Store 实现
  */
 public record I18nMessage(
         String messageKey,
