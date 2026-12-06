@@ -12,10 +12,6 @@
     <name>everhaven-i18n</name>
 
     <dependencies>
-        <dependency>
-            <groupId>com.everhaven</groupId>
-            <artifactId>everhaven-core</artifactId>
-        </dependency>
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
