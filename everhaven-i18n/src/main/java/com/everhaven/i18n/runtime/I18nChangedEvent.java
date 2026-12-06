@@ -7,6 +7,7 @@ import java.util.Objects;
 /**
  * 单个 Owner 的 Bundle 失效信号，不携带译文内容。
  * 版本用于诊断，不保证不同消息间或不同事务间的全局顺序。
+ * 基础语言及其父级、语言/脚本级译文变更使用 ALL_LOCALES，避免遗漏回退依赖。
  */
 public record I18nChangedEvent(String messageKey, long version, Scope scope, String localeCode) {
     public enum Scope { ALL_LOCALES, LOCALE }

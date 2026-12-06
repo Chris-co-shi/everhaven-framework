@@ -57,17 +57,19 @@ class I18nRulesTest {
     void extractsUniquePlaceholderPositionsRegardlessOfOrder() {
         assertThat(I18nRules.placeholders("{2} {0} {2} {1}")).containsExactlyInAnyOrder(0, 1, 2);
         assertThat(I18nRules.placeholders("plain text")).isEmpty();
+        assertThat(I18nRules.placeholders("{0} < {1}")).containsExactlyInAnyOrder(0, 1);
+        assertThat(I18nRules.translationText("<b>literal</b>")).isEqualTo("<b>literal</b>");
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{name}", "{0,number}", "{0", "0}", "{{0}}", "<b>text</b>", "{2147483648}"})
-    void rejectsInvalidPlaceholderOrMarkup(String pattern) {
+    @ValueSource(strings = {"{name}", "{0,number}", "{0", "0}", "{{0}}", "{2147483648}"})
+    void rejectsInvalidPlaceholderSyntax(String pattern) {
         assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.placeholders(pattern));
     }
 
     @Test
-    void translationTextNormalizesWhitespaceAndEnforcesBoundary() {
-        assertThat(I18nRules.translationText(" text {0} ")).isEqualTo("text {0}");
+    void translationTextPreservesWhitespaceAndEnforcesBoundary() {
+        assertThat(I18nRules.translationText(" text {0} ")).isEqualTo(" text {0} ");
         assertThat(I18nRules.translationText("a".repeat(4096))).hasSize(4096);
         assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.translationText("a".repeat(4097)));
         assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.translationText(" "));

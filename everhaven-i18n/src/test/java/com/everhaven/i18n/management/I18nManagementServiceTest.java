@@ -146,7 +146,8 @@ class I18nManagementServiceTest {
         var other = service.createMessage("wms.other", null, false);
         service.saveTranslation(KEY, "en-US", "Stock", first.version());
         service.saveTranslation("wms.other", "en-US", "Stock", other.version());
-        assertThat(service.duplicateMessageKeys(KEY, "EN-us", " Stock ")).containsExactly("wms.other");
+        assertThat(service.duplicateMessageKeys(KEY, "EN-us", "Stock")).containsExactly("wms.other");
+        assertThat(service.duplicateMessageKeys(KEY, "EN-us", " Stock ")).isEmpty();
         assertThat(service.duplicateMessageKeys(KEY, "zh-CN", "Stock")).isEmpty();
     }
 
@@ -245,6 +246,16 @@ class I18nManagementServiceTest {
         assertThat(resolver.resolve(KEY, Locale.US, "A")).isEqualTo("库存 A");
         service.updateMessage(KEY, null, false, translated.version());
         assertThat(resolver.resolve(KEY, Locale.US)).isEqualTo(KEY);
+    }
+
+    @Test
+    void parentLanguageChangesInvalidateAllPotentialDescendantBundles() {
+        var created = service.createMessage(KEY, null);
+        events.clear();
+        var en = service.saveTranslation(KEY, "en", "Stock", created.version());
+        var zh = service.saveTranslation(KEY, "zh", "库存", en.version());
+        assertThat(events).containsExactly(I18nChangedEvent.allLocales(KEY, en.version()),
+                I18nChangedEvent.allLocales(KEY, zh.version()));
     }
 
     private static void assertFailure(String suffix, I18nFailure.Kind kind,

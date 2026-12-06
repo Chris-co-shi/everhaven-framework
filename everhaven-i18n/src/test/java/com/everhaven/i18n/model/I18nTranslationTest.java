@@ -9,11 +9,11 @@ import static org.assertj.core.api.Assertions.*;
 
 class I18nTranslationTest {
     @Test
-    void normalizesIdentityAndTextWithoutChangingPlaceholderSemantics() {
+    void normalizesIdentityButPreservesText() {
         var translation = new I18nTranslation("WMS.Stock", "EN-us", " It's {0} ");
         assertThat(translation.messageKey()).isEqualTo("wms.stock");
         assertThat(translation.localeCode()).isEqualTo("en-US");
-        assertThat(translation.messageText()).isEqualTo("It's {0}");
+        assertThat(translation.messageText()).isEqualTo(" It's {0} ");
     }
 
     @Test
@@ -28,7 +28,7 @@ class I18nTranslationTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {" ", "{name}", "{0,number}", "{{0}}", "<b>x</b>", "a\nb", "{2147483648}"})
+    @ValueSource(strings = {" ", "{name}", "{0,number}", "{{0}}", "a\nb", "{2147483648}"})
     void rejectsInvalidText(String text) {
         assertThatIllegalArgumentException().isThrownBy(() ->
                 new I18nTranslation("wms.stock", "en-US", text));

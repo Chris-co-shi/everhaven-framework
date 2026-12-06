@@ -32,34 +32,34 @@ class StoreI18nMessageResolverTest {
     @Test
     void prefersRequestedLocaleAndFormatsArguments() {
         enabled(KEY);
-        when(store.findTranslations(List.of(KEY), List.of("en-US", "zh-CN")))
+        when(store.findTranslations(List.of(KEY), List.of("en-US", "en", "zh-CN", "zh")))
                 .thenReturn(List.of(translation("zh-CN", "库存 {0} 不存在"),
                         translation("en-US", "Stock {0} doesn't exist")));
 
         assertThat(resolver.resolve(KEY, Locale.US, "A-1"))
                 .isEqualTo("Stock A-1 doesn't exist");
         verify(store).findMessage(KEY);
-        verify(store).findTranslations(List.of(KEY), List.of("en-US", "zh-CN"));
+        verify(store).findTranslations(List.of(KEY), List.of("en-US", "en", "zh-CN", "zh"));
         verifyNoMoreInteractions(store);
     }
 
     @Test
     void fallsBackToBaseLocale() {
         enabled(KEY);
-        when(store.findTranslations(List.of(KEY), List.of("de-DE", "zh-CN")))
+        when(store.findTranslations(List.of(KEY), List.of("de-DE", "de", "zh-CN", "zh")))
                 .thenReturn(List.of(translation("zh-CN", "库存不存在")));
 
         assertThat(resolver.resolve(KEY, Locale.GERMANY)).isEqualTo("库存不存在");
     }
 
     @Test
-    void nullLocaleQueriesBaseOnly() {
+    void nullLocaleQueriesBaseHierarchyOnly() {
         enabled(KEY);
-        when(store.findTranslations(List.of(KEY), List.of("zh-CN")))
+        when(store.findTranslations(List.of(KEY), List.of("zh-CN", "zh")))
                 .thenReturn(List.of(translation("zh-CN", "库存不存在")));
 
         assertThat(resolver.resolve(KEY, null)).isEqualTo("库存不存在");
-        verify(store).findTranslations(List.of(KEY), List.of("zh-CN"));
+        verify(store).findTranslations(List.of(KEY), List.of("zh-CN", "zh"));
     }
 
     @Test
@@ -84,7 +84,7 @@ class StoreI18nMessageResolverTest {
     @Test
     void missingTranslationsReturnKey() {
         enabled(KEY);
-        when(store.findTranslations(List.of(KEY), List.of("en-US", "zh-CN")))
+        when(store.findTranslations(List.of(KEY), List.of("en-US", "en", "zh-CN", "zh")))
                 .thenReturn(List.of());
 
         assertThat(resolver.resolve(KEY, Locale.US)).isEqualTo(KEY);
@@ -94,7 +94,7 @@ class StoreI18nMessageResolverTest {
     void frameworkPrefixDoesNotChangeMessageSource() {
         String key = "framework.error.internal";
         enabled(key);
-        when(store.findTranslations(List.of(key), List.of("en-US", "zh-CN")))
+        when(store.findTranslations(List.of(key), List.of("en-US", "en", "zh-CN", "zh")))
                 .thenReturn(List.of(new I18nTranslation(key, "en-US", "Owner-specific text")));
 
         assertThat(resolver.resolve(key, Locale.US)).isEqualTo("Owner-specific text");
@@ -104,7 +104,7 @@ class StoreI18nMessageResolverTest {
     @Test
     void returnsRawPatternWithoutArguments() {
         enabled(KEY);
-        when(store.findTranslations(List.of(KEY), List.of("en-US", "zh-CN")))
+        when(store.findTranslations(List.of(KEY), List.of("en-US", "en", "zh-CN", "zh")))
                 .thenReturn(List.of(translation("en-US", "It's {0}")));
 
         assertThat(resolver.resolve(KEY, Locale.US)).isEqualTo("It's {0}");
@@ -113,13 +113,13 @@ class StoreI18nMessageResolverTest {
     @Test
     void readsLatestTranslationWithoutRecreatingResolver() {
         enabled(KEY);
-        when(store.findTranslations(List.of(KEY), List.of("en-US", "zh-CN")))
+        when(store.findTranslations(List.of(KEY), List.of("en-US", "en", "zh-CN", "zh")))
                 .thenReturn(List.of(translation("en-US", "Before")))
                 .thenReturn(List.of(translation("en-US", "After")));
 
         assertThat(resolver.resolve(KEY, Locale.US)).isEqualTo("Before");
         assertThat(resolver.resolve(KEY, Locale.US)).isEqualTo("After");
-        verify(store, times(2)).findTranslations(List.of(KEY), List.of("en-US", "zh-CN"));
+        verify(store, times(2)).findTranslations(List.of(KEY), List.of("en-US", "en", "zh-CN", "zh"));
     }
 
     @Test
@@ -134,7 +134,7 @@ class StoreI18nMessageResolverTest {
     void propagatesTranslationReadFailure() {
         enabled(KEY);
         var failure = new IllegalStateException("store unavailable");
-        when(store.findTranslations(List.of(KEY), List.of("en-US", "zh-CN"))).thenThrow(failure);
+        when(store.findTranslations(List.of(KEY), List.of("en-US", "en", "zh-CN", "zh"))).thenThrow(failure);
 
         assertThatThrownBy(() -> resolver.resolve(KEY, Locale.US)).isSameAs(failure);
     }
@@ -166,7 +166,7 @@ class StoreI18nMessageResolverTest {
     @Test
     void rejectsOutOfScopeTranslationThroughResolver() {
         enabled(KEY);
-        when(store.findTranslations(List.of(KEY), List.of("en-US", "zh-CN")))
+        when(store.findTranslations(List.of(KEY), List.of("en-US", "en", "zh-CN", "zh")))
                 .thenReturn(List.of(new I18nTranslation("other.key", "en-US", "Wrong")));
         assertThatThrownBy(() -> resolver.resolve(KEY, Locale.US))
                 .isInstanceOf(I18nStoreContractException.class);
@@ -199,6 +199,14 @@ class StoreI18nMessageResolverTest {
                 new StoreI18nMessageResolver(null, new LocalBaseLocalePolicy("zh-CN")));
         assertThatNullPointerException().isThrownBy(() ->
                 new StoreI18nMessageResolver(new ReadOnlyTestUnitOfWork(store), null));
+    }
+
+    @Test
+    void requestedLanguageParentPrecedesBaseLocale() {
+        enabled(KEY);
+        when(store.findTranslations(List.of(KEY), List.of("en-GB", "en", "zh-CN", "zh")))
+                .thenReturn(List.of(translation("zh-CN", "基础"), translation("en", "English")));
+        assertThat(resolver.resolve(KEY, Locale.UK)).isEqualTo("English");
     }
 
     private void verifyNoMoreInteractionsAfterMessage() {
