@@ -18,6 +18,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * 验证单消息解析的候选语言优先级、查询次数、禁用与缺失行为、故障传播及存储契约防御。
+ */
 class StoreI18nMessageResolverTest {
     private static final String KEY = "wms.stock.not_found";
     private I18nReadStore store;

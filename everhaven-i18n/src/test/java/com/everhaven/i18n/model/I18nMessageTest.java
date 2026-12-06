@@ -7,6 +7,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证消息定义的稳定键、翻译上下文规范化及默认启用行为。
+ */
 class I18nMessageTest {
     @Test
     void normalizesKeyAndOptionalContext() {

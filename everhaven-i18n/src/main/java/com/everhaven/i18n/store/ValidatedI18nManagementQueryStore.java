@@ -19,10 +19,21 @@ import java.util.function.UnaryOperator;
 public final class ValidatedI18nManagementQueryStore implements I18nManagementQueryStore {
     private final I18nManagementQueryStore delegate;
 
+    /**
+     * 包装管理查询存储。
+     *
+     * @param delegate 宿主查询存储
+     * @throws NullPointerException 存储为空引用
+     */
     public ValidatedI18nManagementQueryStore(I18nManagementQueryStore delegate) {
         this.delegate = Objects.requireNonNull(delegate, "store 不能为空");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws I18nStoreContractException 返回容器为空引用或聚合身份不匹配
+     */
     @Override
     public Optional<Versioned<I18nMessageAggregate>> findAggregate(String messageKey) {
         requireCanonical(messageKey, I18nRules::messageKey);
@@ -36,6 +47,11 @@ public final class ValidatedI18nManagementQueryStore implements I18nManagementQu
         return result;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws I18nStoreContractException 返回空引用、空元素或重复键
+     */
     @Override
     public List<Versioned<I18nMessage>> findAllMessages() {
         var result = snapshot("findAllMessages", delegate.findAllMessages());
@@ -48,6 +64,11 @@ public final class ValidatedI18nManagementQueryStore implements I18nManagementQu
         return List.copyOf(result);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws I18nStoreContractException 返回非法、重复或当前消息键
+     */
     @Override
     public List<String> findDuplicateMessageKeys(String messageKey, String localeCode, String messageText) {
         requireCanonical(messageKey, I18nRules::messageKey);

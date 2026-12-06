@@ -7,5 +7,11 @@ package com.everhaven.i18n.runtime;
  */
 @FunctionalInterface
 public interface I18nChangePublisher {
+    /**
+     * 交付实际提交后的变更事件。
+     * <p>宿主负责记录交付失败及补偿，本方法不负责事务同步。</p>
+     *
+     * @param event 已注册的变更事件
+     */
     void publish(I18nChangedEvent event);
 }

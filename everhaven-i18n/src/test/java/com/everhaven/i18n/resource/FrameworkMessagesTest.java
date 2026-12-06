@@ -9,6 +9,9 @@ import java.util.Properties;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证框架技术消息资源可按 UTF-8 读取，各语言资源具有一致的键集合与非空译文。
+ */
 class FrameworkMessagesTest {
     @Test
     void bundledTranslationsHaveMatchingKeysAndNonBlankValues() throws IOException {

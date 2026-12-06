@@ -13,6 +13,9 @@ import java.util.function.Function;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * 验证防御层对恶意或错误宿主实现的检测，包括回调遗漏、重复、跨线程、能力逃逸、提前通知及异常吞没。
+ */
 class ValidatedI18nUnitOfWorkTest {
     @Test
     void rejectsNullDependenciesAndActions() {

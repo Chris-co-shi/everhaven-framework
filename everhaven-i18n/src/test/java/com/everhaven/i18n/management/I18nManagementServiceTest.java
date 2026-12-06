@@ -17,6 +17,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * 通过内存工作单元验证管理用例、聚合版本、业务不变量、事务回滚与提交后通知；不代替真实数据库集成测试。
+ */
 class I18nManagementServiceTest {
     private static final String KEY = "wms.stock";
     private InMemoryI18nUnitOfWork raw;

@@ -15,6 +15,14 @@ import java.util.Set;
  * @param translations 全部译文，可为空集合；按 Locale 排序的不可变快照
  */
 public record I18nMessageAggregate(I18nMessage message, List<I18nTranslation> translations) {
+    /**
+     * 构造完整的消息聚合，验证译文归属、语言唯一性及跨语言占位符一致性。
+     *
+     * @param message 消息定义
+     * @param translations 全部译文，允许空列表
+     * @throws NullPointerException 消息、列表或元素为空引用
+     * @throws IllegalArgumentException 译文归属、语言唯一性或占位符集合违反约束
+     */
     public I18nMessageAggregate {
         Objects.requireNonNull(message, "message 不能为空");
         translations = List.copyOf(translations);

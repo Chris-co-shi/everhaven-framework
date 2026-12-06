@@ -7,6 +7,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证固定基础语言的规范化、非法请求回退与管理写入语言校验。
+ */
 class LocalBaseLocalePolicyTest {
     private final LocalBaseLocalePolicy policy = new LocalBaseLocalePolicy("zh-cn");
 

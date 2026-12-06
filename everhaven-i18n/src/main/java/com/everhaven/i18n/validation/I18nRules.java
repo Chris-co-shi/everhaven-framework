@@ -21,7 +21,13 @@ public final class I18nRules {
     private I18nRules() {
     }
 
-    /** @return Locale.ROOT 小写化后的稳定 messageKey；空白和全角字符会被拒绝而非修剪 */
+    /**
+     * 校验消息键并使用固定语言环境转换为小写。
+     *
+     * @param value 原始消息键
+     * @return 规范化的稳定消息键
+     * @throws IllegalArgumentException 输入为空、非 ASCII、含空白、格式非法或超长
+     */
     public static String messageKey(String value) {
         if (value == null || value.isBlank() || value.length() > 160
                 || !value.equals(value.strip()) || value.chars().anyMatch(ch -> ch > 127 || Character.isWhitespace(ch))) {
@@ -34,7 +40,13 @@ public final class I18nRules {
         return normalized;
     }
 
-    /** @return JDK 规范大小写后的 BCP 47 Tag */
+    /**
+     * 严格解析语言标签，再校验本模块支持的格式范围。
+     *
+     * @param value 原始 BCP 47 语言标签
+     * @return 规范大小写后的语言标签
+     * @throws IllegalArgumentException 语言标签非法或超出支持范围
+     */
     public static String localeCode(String value) {
         String raw = required(value, "localeCode", 35);
         String normalized;
@@ -49,12 +61,24 @@ public final class I18nRules {
         return normalized;
     }
 
-    /** @return 规范化的可空说明 */
+    /**
+     * 规范化可选翻译上下文。
+     *
+     * @param value 原始上下文
+     * @return 去除首尾空白后的上下文，空白或空引用时返回 {@code null}
+     * @throws IllegalArgumentException 上下文超长或含非法控制字符
+     */
     public static String context(String value) {
         return value == null || value.isBlank() ? null : required(value, "context", 1000);
     }
 
-    /** @return 校验后的非负乐观锁版本 */
+    /**
+     * 校验管理端编辑版本。
+     *
+     * @param value 预期或当前版本
+     * @return 非负版本
+     * @throws IllegalArgumentException 版本为空引用或负数
+     */
     public static long version(Long value) {
         if (value == null || value < 0) {
             throw new IllegalArgumentException("version 不能小于 0");
@@ -62,14 +86,24 @@ public final class I18nRules {
         return value;
     }
 
-    /** 校验单条译文及位置占位符；跨语言一致性由聚合维护。 */
+    /**
+     * 校验译文及数字位置占位符，使用与运行时相同的语法。
+     *
+     * @param value 原始译文模板
+     * @return 去重且不可变的位置编号集合
+     * @throws IllegalArgumentException 文本或占位符非法
+     */
     public static Set<Integer> placeholders(String value) {
         return I18nMessageFormatter.placeholders(translationText(value));
     }
 
     /**
-     * 非空单行纯文本，保留原始空白和尖括号。文本不是可信 HTML；
-     * 宿主必须按最终输出上下文转义，不得直接作为 HTML 执行。
+     * 校验非空单行纯文本，保留原始首尾空白和尖括号。
+     * <p>文本不是可信 HTML；宿主必须按最终输出上下文进行转义。</p>
+     *
+     * @param value 原始译文
+     * @return 未修改的原始文本
+     * @throws IllegalArgumentException 文本为空白、超长或含 ISO 控制字符
      */
     public static String translationText(String value) {
         if (value == null || value.isBlank() || value.length() > 4096
@@ -79,6 +113,15 @@ public final class I18nRules {
         return value;
     }
 
+    /**
+     * 校验并修剪必填字符串。
+     *
+     * @param value 原始字符串
+     * @param field 字段名称，用于诊断
+     * @param maxLength 修剪后允许的最大长度
+     * @return 修剪后的字符串
+     * @throws IllegalArgumentException 输入非法
+     */
     private static String required(String value, String field, int maxLength) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(field + " 不能为空");

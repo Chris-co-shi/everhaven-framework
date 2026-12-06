@@ -7,6 +7,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证译文身份规范化、原始文本保留、非法输入和长度约束。
+ */
 class I18nTranslationTest {
     @Test
     void normalizesIdentityButPreservesText() {

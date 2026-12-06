@@ -7,6 +7,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证公共校验规则的规范化、输入边界、文本保留和占位符语法。
+ */
 class I18nRulesTest {
     @Test
     void normalizesMessageKeyAndChecksLength() {

@@ -6,6 +6,9 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证有效语言与基础语言的父级回退、候选去重、优先级及保守失效范围。
+ */
 class I18nFallbackPolicyTest {
     private final LocalBaseLocalePolicy policy = new LocalBaseLocalePolicy("zh-CN");
 

@@ -18,11 +18,23 @@ public final class SingleMessageReadStore implements I18nReadStore {
     private final Optional<I18nMessage> result;
     private int lookupCount;
 
+    /**
+     * 构造只接受指定消息键的确定性测试替身。
+     *
+     * @param expectedKey 期望查询的键
+     * @param result 预设的查询结果
+     * @throws NullPointerException 任一参数为空引用
+     */
     public SingleMessageReadStore(String expectedKey, Optional<I18nMessage> result) {
         this.expectedKey = Objects.requireNonNull(expectedKey);
         this.result = Objects.requireNonNull(result);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws AssertionError 查询键不是预设键
+     */
     @Override
     public Optional<I18nMessage> findMessage(String messageKey) {
         if (!expectedKey.equals(messageKey)) {
@@ -32,17 +44,36 @@ public final class SingleMessageReadStore implements I18nReadStore {
         return result;
     }
 
+    /**
+     * 此测试替身不允许批量消息查询。
+     *
+     * @return 不返回正常结果
+     * @throws AssertionError 始终抛出
+     */
     @Override
     public List<I18nMessage> findEnabledMessages() {
         throw new AssertionError("Unexpected enabled messages query");
     }
 
+    /**
+     * 此测试替身不允许译文查询。
+     *
+     * @param messageKeys 消息键集合
+     * @param localeCodes 语言集合
+     * @return 不返回正常结果
+     * @throws AssertionError 始终抛出
+     */
     @Override
     public List<I18nTranslation> findTranslations(
             Collection<String> messageKeys, Collection<String> localeCodes) {
         throw new AssertionError("Unexpected translation query");
     }
 
+    /**
+     * 获取成功匹配预期键的查询次数。
+     *
+     * @return 查询次数
+     */
     public int lookupCount() {
         return lookupCount;
     }

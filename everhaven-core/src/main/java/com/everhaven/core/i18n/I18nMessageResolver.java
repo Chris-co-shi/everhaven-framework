@@ -14,12 +14,13 @@ import java.util.Locale;
 public interface I18nMessageResolver {
 
     /**
-     * 将稳定消息键解析为最终展示文本。
+     * 解析稳定消息键对应的展示文本。
+     * <p>实现应线程安全，不依赖宿主机默认语言；具体缺失与故障行为由实现契约规定。</p>
      *
      * @param messageKey 不本地化的稳定消息键
-     * @param locale 请求展示 Locale；实现不得依赖宿主机默认 Locale
-     * @param args MessageFormat 数字 Placeholder 参数
-     * @return 本地化展示文本；资源缺失时至少返回稳定 messageKey
+     * @param locale 请求语言，可为空时由实现决定默认策略
+     * @param args 数字位置占位符参数
+     * @return 展示文本，合法资源缺失时至少返回原始消息键
      */
     String resolve(String messageKey, Locale locale, Object... args);
 

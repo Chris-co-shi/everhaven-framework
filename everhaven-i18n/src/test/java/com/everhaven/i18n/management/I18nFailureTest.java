@@ -4,6 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证业务失败类别、稳定错误码及底层诊断原因的保留。
+ */
 class I18nFailureTest {
     @Test
     void preservesStableFailureKindAndCode() {

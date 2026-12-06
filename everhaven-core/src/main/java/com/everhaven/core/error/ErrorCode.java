@@ -8,12 +8,24 @@ package com.everhaven.core.error;
  */
 public interface ErrorCode {
 
-    /** 稳定机器错误码；调用方逻辑只能依赖该值，不应依赖 message。 */
+    /**
+     * 获取稳定机器错误码。
+     *
+     * @return 稳定机器错误码
+     */
     String code();
 
-    /** 国际化消息资源 Key；V1 可仅使用默认消息，后续由协议层按 Locale 解析。 */
+    /**
+     * 获取国际化资源键。
+     *
+     * @return 国际化消息键
+     */
     String messageKey();
 
-    /** 消息资源缺失时的默认展示文本；V1 默认使用中文。 */
+    /**
+     * 获取缺少译文时的默认展示文本。
+     *
+     * @return 默认展示消息
+     */
     String defaultMessage();
 }

@@ -23,9 +23,31 @@ import java.util.function.Function;
  * 真实原子性、隔离、外层事务属性以及通知提交时机由适配器实现并通过集成测试证明。</p>
  */
 public interface I18nUnitOfWork {
+    /**
+     * 在当前 Owner 的一致性读取视图中执行运行时查询。
+     *
+     * @param <T> 回调结果类型
+     * @param action 运行时只读存储回调
+     * @return 原回调结果，可为空引用
+     */
     <T> T readRuntime(Function<I18nReadStore, T> action);
 
+    /**
+     * 在当前 Owner 的一致性读取视图中执行管理查询。
+     *
+     * @param <T> 回调结果类型
+     * @param action 管理只读查询回调
+     * @return 原回调结果，可为空引用
+     */
     <T> T readManagement(Function<I18nManagementQueryStore, T> action);
 
+    /**
+     * 开启或加入兼容的原子写工作单元。
+     * <p>回调失败必须回滚或标记外层事务仅回滚；加入外层事务时返回不代表最终提交。</p>
+     *
+     * @param <T> 回调结果类型
+     * @param action 管理写回调
+     * @return 原回调结果，可为空引用
+     */
     <T> T writeManagement(Function<I18nWriteContext, T> action);
 }

@@ -17,22 +17,28 @@ import java.util.Optional;
 public interface I18nReadStore {
     /**
      * 读取指定键的启用或停用消息。
-     * @return 键精确匹配的消息，或 {@link Optional#empty()}
+     *
+     * @param messageKey 规范化消息键
+     * @return 精确匹配的消息；合法缺失时为空
+     * @throws IllegalArgumentException 查询参数非法
      */
     Optional<I18nMessage> findMessage(String messageKey);
 
     /**
-     * 批量读取全部启用消息。
-     * @return 按任意顺序返回唯一消息键的启用消息；不存在时为空列表
+     * 批量读取当前 Owner 的全部启用消息。
+     *
+     * @return 无重复消息键的启用消息列表，缺失时为空列表
      */
     List<I18nMessage> findEnabledMessages();
 
     /**
-     * 批量读取指定消息与候选语言范围内的译文。
+     * 批量读取指定消息和候选语言的译文。
+     * <p>任一集合为空时返回空列表，不得逐键访问；每个键和语言组合至多返回一条。
+     * 缺失组合允许不返回，不保证返回顺序。</p>
      *
-     * <p>任一集合为空时返回空列表；不得逐键访问。
-     * 每个消息键与语言组合至多一条译文，不保证顺序。
-     * 缺失的组合允许不返回。</p>
+     * @param messageKeys 规范化消息键集合
+     * @param localeCodes 规范化语言标签集合
+     * @return 指定范围内的译文列表
      */
     List<I18nTranslation> findTranslations(
             Collection<String> messageKeys,

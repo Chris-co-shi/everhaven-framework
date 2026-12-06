@@ -29,17 +29,43 @@ public final class I18nManagementService {
     private final I18nLocalePolicy locales;
     private final I18nChangePublisher changes;
 
+    /**
+     * 创建管理服务并自动包装宿主工作单元的契约防御层。
+     *
+     * @param work 宿主事务工作单元
+     * @param locales 管理端语言许可及基础语言策略
+     * @param changes 提交后事件交付器
+     * @throws NullPointerException 任一依赖为空引用
+     */
     public I18nManagementService(I18nUnitOfWork work, I18nLocalePolicy locales, I18nChangePublisher changes) {
         this.work = new ValidatedI18nUnitOfWork(work);
         this.locales = Objects.requireNonNull(locales, "locales 不能为空");
         this.changes = Objects.requireNonNull(changes, "changes 不能为空");
     }
 
-    /** 明确不提供启停状态时默认启用。 */
+    /**
+     * 创建默认启用且暂无译文的消息。
+     *
+     * @param messageKey 稳定消息键
+     * @param context 可空翻译上下文
+     * @return 新建聚合及版本
+     * @throws I18nFailure 消息键已存在
+     * @throws IllegalArgumentException 输入非法
+     */
     public Versioned<I18nMessageAggregate> createMessage(String messageKey, String context) {
         return createMessage(messageKey, context, true);
     }
 
+    /**
+     * 按指定启停状态创建空译文聚合；启用时注册全语言失效通知。
+     *
+     * @param messageKey 稳定消息键
+     * @param context 可空翻译上下文
+     * @param enabled 是否启用
+     * @return 新建聚合及版本
+     * @throws I18nFailure 消息键已存在
+     * @throws IllegalArgumentException 输入非法
+     */
     public Versioned<I18nMessageAggregate> createMessage(String messageKey, String context, boolean enabled) {
         var aggregate = new I18nMessageAggregate(new I18nMessage(messageKey, context, enabled), List.of());
         return write(tx -> {
@@ -49,7 +75,18 @@ public final class I18nManagementService {
         });
     }
 
-    /** 修改上下文和启停状态，保留全部译文及稳定键。 */
+    /**
+     * 按预期聚合版本修改翻译上下文和启停状态，保留译文及稳定键。
+     * <p>仅启停变化注册全语言失效通知。</p>
+     *
+     * @param messageKey 稳定消息键
+     * @param context 可空翻译上下文
+     * @param enabled 新启停状态
+     * @param expectedVersion 调用方读取时的聚合版本
+     * @return 更新后的完整聚合及版本
+     * @throws I18nFailure 聚合缺失、版本冲突或耗尽
+     * @throws IllegalArgumentException 输入非法
+     */
     public Versioned<I18nMessageAggregate> updateMessage(
             String messageKey, String context, boolean enabled, long expectedVersion) {
         var message = new I18nMessage(messageKey, context, enabled);
@@ -66,18 +103,38 @@ public final class I18nManagementService {
         });
     }
 
-    /** 获取所有消息的摘要及聚合版本，包含停用消息。 */
+    /**
+     * 获取当前 Owner 的全部消息摘要，包含停用消息。
+     *
+     * @return 消息定义及对应聚合版本的不可变列表
+     */
     public List<Versioned<I18nMessage>> messages() {
         return work.readManagement(I18nManagementQueryStore::findAllMessages);
     }
 
-    /** 获取完整聚合及当前版本，作为编辑快照。 */
+    /**
+     * 获取完整聚合及当前版本，用作管理端编辑快照。
+     *
+     * @param messageKey 稳定消息键
+     * @return 完整聚合及版本
+     * @throws I18nFailure 消息不存在
+     * @throws IllegalArgumentException 消息键非法
+     */
     public Versioned<I18nMessageAggregate> message(String messageKey) {
         String key = I18nRules.messageKey(messageKey);
         return work.readManagement(store -> requireAggregate(store, key));
     }
 
-    /** 查询重复译文仅用于提醒，不影响保存。 */
+    /**
+     * 查询相同语言、相同原始译文的其他消息键，仅作提示。
+     *
+     * @param messageKey 当前编辑消息键
+     * @param localeCode 目标语言标签
+     * @param messageText 待比较原始文本
+     * @return 不含当前键的重复译文消息键列表
+     * @throws I18nFailure 当前消息不存在
+     * @throws IllegalArgumentException 输入非法或目标语言不受支持
+     */
     public List<String> duplicateMessageKeys(String messageKey, String localeCode, String messageText) {
         var translation = new I18nTranslation(messageKey, requireLocale(localeCode), messageText);
         return work.readManagement(store -> {
@@ -87,8 +144,18 @@ public final class I18nManagementService {
     }
 
     /**
-     * 创建或更新单个 Locale 的译文，保留其他语言。
-     * 包括首次创建译文在内，必须提交读取时的聚合版本。
+     * 创建或修改单语言译文并保留其他语言。
+     * <p>所有编辑均需预期聚合版本；跨语言占位符集合必须一致。
+     * 可见译文变化时在同一工作单元注册提交后通知，无变化仍推进版本。</p>
+     *
+     * @param messageKey 稳定消息键
+     * @param localeCode 目标语言标签
+     * @param messageText 原始译文模板
+     * @param expectedVersion 调用方读取时的聚合版本
+     * @return 保存后的完整聚合及版本
+     * @throws I18nFailure 消息缺失、版本冲突或耗尽、跨语言占位符不一致
+     * @throws IllegalArgumentException 输入非法或目标语言不受支持
+     * @throws IllegalStateException 语言策略返回非法结果
      */
     public Versioned<I18nMessageAggregate> saveTranslation(
             String messageKey, String localeCode, String messageText, long expectedVersion) {
@@ -128,6 +195,13 @@ public final class I18nManagementService {
         });
     }
 
+    /**
+     * 校验目标语言且禁止宿主策略替换编辑目标。
+     *
+     * @param input 原始语言标签
+     * @return 规范化且允许保存的语言
+     * @throws IllegalStateException 策略返回非法语言或替换目标
+     */
     private String requireLocale(String input) {
         String requested = I18nRules.localeCode(input);
         String actual = I18nFallbackPolicy.checkedLocale("requireLocale", locales.requireLocale(requested));
@@ -137,21 +211,51 @@ public final class I18nManagementService {
         return actual;
     }
 
+    /**
+     * 将事件交付注册到实际提交后的回调。
+     *
+     * @param tx 当前写工作单元
+     * @param event 变更事件
+     */
     private void notifyAfterCommit(I18nWriteContext tx, I18nChangedEvent event) {
         tx.afterCommit(() -> changes.publish(event));
     }
 
+    /**
+     * 读取必需的完整聚合。
+     *
+     * @param store 当前管理查询存储
+     * @param key 规范化消息键
+     * @return 当前聚合及版本
+     * @throws I18nFailure 聚合不存在
+     */
     private static Versioned<I18nMessageAggregate> requireAggregate(I18nManagementQueryStore store, String key) {
         return store.findAggregate(key)
                 .orElseThrow(() -> failure(I18nFailure.Kind.NOT_FOUND, "message_not_found"));
     }
 
+    /**
+     * 检查编辑快照版本是否仍然匹配。
+     *
+     * @param current 当前聚合
+     * @param expectedVersion 预期版本
+     * @throws I18nFailure 版本不匹配
+     */
     private static void requireVersion(Versioned<I18nMessageAggregate> current, long expectedVersion) {
         if (current.version() != expectedVersion) {
             throw failure(I18nFailure.Kind.CONFLICT, "stale_version");
         }
     }
 
+    /**
+     * 执行写工作单元，在其外部映射明确的条件写入拒绝。
+     * <p>不得在回调内部吞掉存储异常，否则可能错误提交。</p>
+     *
+     * @param <T> 用例结果类型
+     * @param action 写回调
+     * @return 工作单元返回的用例结果
+     * @throws I18nFailure 明确的存储条件写入拒绝
+     */
     private <T> T write(Function<I18nWriteContext, T> action) {
         try {
             return work.writeManagement(action);
