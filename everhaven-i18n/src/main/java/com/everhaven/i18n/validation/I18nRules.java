@@ -1,11 +1,9 @@
 package com.everhaven.i18n.validation;
 
-import java.text.MessageFormat;
+import com.everhaven.i18n.format.I18nMessageFormatter;
 import java.util.IllformedLocaleException;
-import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -19,7 +17,6 @@ public final class I18nRules {
             "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$");
     private static final Pattern LOCALE = Pattern.compile(
             "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?$");
-    private static final Pattern PLACEHOLDER = Pattern.compile("\\{([0-9]+)}");
 
     private I18nRules() {
     }
@@ -65,33 +62,21 @@ public final class I18nRules {
         return value;
     }
 
-    /**
-     * 校验单条译文的纯文本及数字位置占位符语法；跨语言集合一致性由管理用例保证。
-     *
-     * @return 已去重的位置编号集合
-     */
+    /** 校验单条译文及位置占位符；跨语言一致性由聚合维护。 */
     public static Set<Integer> placeholders(String value) {
-        String text = required(value, "messageText", 4096);
-        if (text.indexOf('<') >= 0 || text.indexOf('>') >= 0) {
-            throw new IllegalArgumentException("messageText 不允许 HTML");
-        }
-        Matcher matcher = PLACEHOLDER.matcher(text);
-        Set<Integer> positions = new LinkedHashSet<>();
-        while (matcher.find()) {
-            positions.add(Integer.parseInt(matcher.group(1)));
-        }
-        String remainder = PLACEHOLDER.matcher(text).replaceAll("");
-        if (remainder.indexOf('{') >= 0 || remainder.indexOf('}') >= 0) {
-            throw new IllegalArgumentException("placeholder 只支持 {0}、{1} 等数字位置格式");
-        }
-        // 与运行时使用相同的单引号语义，同时验证 JDK 的参数索引限制。
-        new MessageFormat(text.replace("'", "''"), Locale.ROOT);
-        return Set.copyOf(positions);
+        return I18nMessageFormatter.placeholders(translationText(value));
     }
 
-    /** @return 仅执行边界校验和首尾空白规范化后的译文 */
+    /**
+     * 非空单行纯文本，保留原始空白和尖括号。文本不是可信 HTML；
+     * 宿主必须按最终输出上下文转义，不得直接作为 HTML 执行。
+     */
     public static String translationText(String value) {
-        return required(value, "messageText", 4096);
+        if (value == null || value.isBlank() || value.length() > 4096
+                || value.codePoints().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException("messageText 长度或内容非法");
+        }
+        return value;
     }
 
     private static String required(String value, String field, int maxLength) {

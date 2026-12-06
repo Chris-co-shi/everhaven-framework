@@ -23,7 +23,7 @@
 | 包 | 关键类型 | 现状 | 责任与限制 |
 | --- | --- | --- | --- |
 | [`error`](src/main/java/com/everhaven/core/error/ErrorCode.java) | `ErrorCode` | **有效源码** | 统一机器错误码、消息 Key 和默认消息；HTTP 映射由上层处理 |
-| [`i18n`](src/main/java/com/everhaven/core/i18n/I18nMessageResolver.java) | `I18nMessageResolver` | **有效源码** | 只定义翻译解析 SPI；Store 实现位于 everhaven-i18n；Classpath 实现待恢复 |
+| [`i18n`](src/main/java/com/everhaven/core/i18n/I18nMessageResolver.java) | `I18nMessageResolver` | **有效源码** | 只定义翻译解析 SPI；Classpath 与 Store 实现位于 everhaven-i18n |
 | [`entity` — 响应](src/main/java/com/everhaven/core/entity/Result.java) | `Result<T>` | **有效源码** | 自有普通 JSON API 的 `code/message/data` 信封；不负责 HTTP 异常映射或自动包装 |\n| [`entity` — 分页](src/main/java/com/everhaven/core/entity/PageQuery.java) | `PageQuery<T>`、[`PageResult<T>`](src/main/java/com/everhaven/core/entity/PageResult.java) | **有效源码** | 与 ORM/HTTP 无关的分页契约；参数默认值和结果一致性待审查 |
 | [`id`](src/main/java/com/everhaven/core/id/IdGenerator.java) | `IdGenerator` | **有效源码** | 定义 `String nextId()`；十进制 ID 的约束尚待验证 |
 | [`security`](src/main/java/com/everhaven/core/security) | `AuditActor` 等 | **源码整体注释** | 旧审计模型草案；当前不提供可用 Java 类型 |
@@ -47,7 +47,7 @@
 - 核心错误码不能因为翻译失败而变化。
 - 不应为了通用化引入跨服务实时翻译依赖。
 
-**已发现消费者**：[`everhaven-i18n`](../everhaven-i18n/README.md) 的 Store Resolver 实现此 SPI；Classpath Resolver 当前整体注释，真实宿主集成仍待验证。
+**已发现消费者**：[`everhaven-i18n`](../everhaven-i18n/README.md) 的 Classpath / Store Resolver 均实现此 SPI；真实宿主集成仍待验证。
 
 ### `entity.Result<T>` — 自有 JSON API 统一信封
 

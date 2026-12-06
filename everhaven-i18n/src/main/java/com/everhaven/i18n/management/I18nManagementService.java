@@ -6,6 +6,7 @@ import com.everhaven.i18n.model.I18nTranslation;
 import com.everhaven.i18n.model.Versioned;
 import com.everhaven.i18n.runtime.I18nChangePublisher;
 import com.everhaven.i18n.runtime.I18nChangedEvent;
+import com.everhaven.i18n.runtime.I18nFallbackPolicy;
 import com.everhaven.i18n.runtime.I18nLocalePolicy;
 import com.everhaven.i18n.store.I18nManagementQueryStore;
 import com.everhaven.i18n.store.I18nStoreWriteException;
@@ -115,10 +116,10 @@ public final class I18nManagementService {
             var aggregate = new I18nMessageAggregate(previous.message(), next);
             // 仅在可见内容变化时计算失效范围；无变化仍执行 CAS 并推进版本。
             boolean notify = previous.message().enabled() && changed;
-            String base = notify ? checkedLocale("baseLocale", locales.baseLocale()) : null;
+            String base = notify ? I18nFallbackPolicy.checkedLocale("baseLocale", locales.baseLocale()) : null;
             var saved = store.replace(aggregate, expectedVersion);
             if (notify) {
-                var event = translation.localeCode().equals(base)
+                var event = I18nFallbackPolicy.affectsAllLocales(translation.localeCode(), base)
                         ? I18nChangedEvent.allLocales(translation.messageKey(), saved.version())
                         : I18nChangedEvent.locale(translation.messageKey(), saved.version(), translation.localeCode());
                 notifyAfterCommit(tx, event);
@@ -129,20 +130,11 @@ public final class I18nManagementService {
 
     private String requireLocale(String input) {
         String requested = I18nRules.localeCode(input);
-        String actual = checkedLocale("requireLocale", locales.requireLocale(requested));
+        String actual = I18nFallbackPolicy.checkedLocale("requireLocale", locales.requireLocale(requested));
         if (!requested.equals(actual)) {
             throw new IllegalStateException("I18nLocalePolicy.requireLocale 不得替换编辑目标语言");
         }
         return actual;
-    }
-
-    private static String checkedLocale(String method, String value) {
-        try {
-            if (I18nRules.localeCode(value).equals(value)) return value;
-        } catch (IllegalArgumentException exception) {
-            throw new IllegalStateException("I18nLocalePolicy." + method + " 返回非法语言", exception);
-        }
-        throw new IllegalStateException("I18nLocalePolicy." + method + " 返回未规范化语言");
     }
 
     private void notifyAfterCommit(I18nWriteContext tx, I18nChangedEvent event) {
@@ -166,15 +158,19 @@ public final class I18nManagementService {
         } catch (I18nStoreWriteException exception) {
             // 在工作单元之外映射，避免吞掉异常使事务错误提交。
             throw switch (exception.reason()) {
-                case DUPLICATE_KEY -> failure(I18nFailure.Kind.CONFLICT, "message_key_conflict");
-                case NOT_FOUND -> failure(I18nFailure.Kind.NOT_FOUND, "message_not_found");
-                case VERSION_CONFLICT -> failure(I18nFailure.Kind.CONFLICT, "stale_version");
-                case VERSION_EXHAUSTED -> failure(I18nFailure.Kind.CONFLICT, "version_exhausted");
+                case DUPLICATE_KEY -> failure(I18nFailure.Kind.CONFLICT, "message_key_conflict", exception);
+                case NOT_FOUND -> failure(I18nFailure.Kind.NOT_FOUND, "message_not_found", exception);
+                case VERSION_CONFLICT -> failure(I18nFailure.Kind.CONFLICT, "stale_version", exception);
+                case VERSION_EXHAUSTED -> failure(I18nFailure.Kind.CONFLICT, "version_exhausted", exception);
             };
         }
     }
 
     private static I18nFailure failure(I18nFailure.Kind kind, String suffix) {
         return new I18nFailure(kind, "framework.i18n." + suffix);
+    }
+
+    private static I18nFailure failure(I18nFailure.Kind kind, String suffix, Throwable cause) {
+        return new I18nFailure(kind, "framework.i18n." + suffix, cause);
     }
 }

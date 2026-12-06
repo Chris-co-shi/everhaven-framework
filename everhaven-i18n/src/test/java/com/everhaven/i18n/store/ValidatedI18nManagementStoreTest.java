@@ -162,7 +162,7 @@ class ValidatedI18nManagementStoreTest {
         assertThatIllegalArgumentException().isThrownBy(() -> store.findAggregate(null));
         assertThatIllegalArgumentException().isThrownBy(() -> store.findAggregate("WMS.Stock"));
         assertThatIllegalArgumentException().isThrownBy(() -> store.findDuplicateMessageKeys(KEY, "EN-us", TEXT));
-        assertThatIllegalArgumentException().isThrownBy(() -> store.findDuplicateMessageKeys(KEY, LOCALE, " Stock "));
+        assertThatIllegalArgumentException().isThrownBy(() -> store.findDuplicateMessageKeys(KEY, LOCALE, " "));
         assertThatIllegalArgumentException().isThrownBy(() -> store.findDuplicateMessageKeys(KEY, LOCALE, "{name}"));
         assertThatNullPointerException().isThrownBy(() -> store.create(null));
         assertThatNullPointerException().isThrownBy(() -> store.replace(null, 0));

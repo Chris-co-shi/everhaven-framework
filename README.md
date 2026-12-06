@@ -20,14 +20,14 @@
 **当前工程方向**：优先审查、完善 Framework；旧 WMS 的业务实现不作为新 WMS 的默认复用基线。旧仓库仅在出现具体业务或工程问题时作为参考。没有生产用户与实际业务验证的代码，不应直接称为可复用的成熟产品能力；公共组件同样要经消费者与运行测试检验。
 
 > [!IMPORTANT]
-> **状态：i18n 正在进行基础设施解耦，整仓仍属 Work in Progress。** JDBC 与 Spring 依赖已移除；部分服务尚待恢复。当前版本 `0.0.1-SNAPSHOT` 不代表稳定发布。
+> **状态：i18n 核心能力已完成源码重构，整仓仍属 Work in Progress。** JDBC 与 Spring 依赖已移除；真实宿主集成及构建验收待完成。当前版本 `0.0.1-SNAPSHOT` 不代表稳定发布。
 
 ## 🧭 模块导航
 
 | 模块 | 当前职责 | 文档 |
 | --- | --- | --- |
 | **everhaven-core** | 不依赖 Spring Web 实现的纯 Java 契约：错误码、i18n SPI、分页、`Result<T>`、ID 接口 | [Core README](everhaven-core/README.md) |
-| **everhaven-i18n** | Store 消息解析、Locale 策略、聚合模型、事务 SPI、Store Resolver 与管理用例；Classpath / Runtime Bundle 尚待恢复 | [I18n README](everhaven-i18n/README.md) |
+| **everhaven-i18n** | Classpath / Store 消息解析、Locale 回退、格式化、Runtime Bundle、聚合管理与事务 SPI | [I18n README](everhaven-i18n/README.md) |
 | **everhaven-bom** | 管理 Core 与 I18n 的版本；独立消费与构建流程尚待验证 | [BOM README](everhaven-bom/README.md) |
 | **AGENTS.md** | 项目文档归属、证据标准和协作边界 | [协作约定](AGENTS.md) |
 | **来源仓库** | 原 MOM 中 Framework 和业务代码的历史参考 | [mom-platform](https://github.com/Chris-co-shi/mom-platform) |
@@ -56,7 +56,7 @@ everhaven-framework/
 ```
 
 - **Core 定义契约**：不引入 Spring、数据库或 Web 基础设施；`Result<T>` 是纯数据 HTTP JSON 信封的明确例外，不是 Application 层业务返回类型。
-- **I18n 提供能力**：Store Resolver、ManagementService 已有有效源码；Classpath Resolver 待恢复，业务 Key 不通过 `framework.` 前缀自动路由。
+- **I18n 提供能力**：Classpath / Store Resolver、Runtime Bundle 与 ManagementService 均有有效源码；业务 Key 不通过 `framework.` 前缀自动路由。
 - **宿主负责装配与资源**：数据源、事务管理器、ID / Clock、Resolver 的选择及 HTTP / 后台入口均不由 Core 决定。
 - **不预付架构复杂度**：不为尚未出现的第三种翻译来源增加 Router、策略注册表或责任链。
 
@@ -102,7 +102,7 @@ mvn -pl everhaven-i18n -am clean verify
 
 ### 当前已知的验证边界
 
-- **已核对源码**：i18n 已移除 JDBC 与 Spring 自动配置，保留 Store Resolver、独立读取与管理 SPI、规则及聚合模型；ManagementService 已恢复，一致性读取与写入依赖宿主工作单元；Classpath Resolver 与 Runtime Bundle 待恢复。
+- **已核对源码**：i18n 已移除 JDBC 与 Spring 自动配置，保留 Store Resolver、独立读取与管理 SPI、规则及聚合模型；ManagementService 已恢复，一致性读取与写入依赖宿主工作单元；Classpath Resolver 与 Runtime Bundle 已恢复；真实宿主适配与集成测试待完成。
 - **尚缺完整证据**：真实宿主装配、事务/数据库集成、全部测试绿灯、跨 JVM 通知、生产运行。
 - **阶段清理不等于功能验收**：已知风险应继续保留在模块文档中，不把阶段收束误写为生产就绪。
 
