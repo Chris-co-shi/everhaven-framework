@@ -11,8 +11,9 @@ import java.time.Instant;
  * @param messageKey Owner 内唯一且不可改的稳定键
  * @param context 文本
  * @param enabled 是否进入 Runtime
- * @param version 乐观锁版本
  */
-public record I18nMessage(String messageKey, String context,
-                          boolean enabled, long version) {
+public record I18nMessage(
+        String messageKey,
+        String context,
+        boolean enabled) {
 }
