@@ -27,13 +27,6 @@
 
     <dependencyManagement>
         <dependencies>
-            <dependency>
-                <groupId>com.everhaven</groupId>
-                <artifactId>everhaven-bom</artifactId>
-                <scope>import</scope>
-                <type>pom</type>
-                <version>${everhaven-bom.version}</version>
-            </dependency>
 
             <!-- Source: https://mvnrepository.com/artifact/cn.hutool/hutool-bom -->
             <dependency>
