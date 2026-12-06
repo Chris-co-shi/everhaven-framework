@@ -1,11 +1,7 @@
 package com.everhaven.i18n.store;
 
-import com.everhaven.i18n.model.I18nMessage;
 import com.everhaven.i18n.model.I18nMessageAggregate;
 import com.everhaven.i18n.model.Versioned;
-
-import java.util.List;
-import java.util.Optional;
 
 /**
  * 当前 Owner 内的国际化管理持久化契约。
@@ -16,26 +12,7 @@ import java.util.Optional;
  * 访问故障直接传播；明确的条件写入拒绝使用 {@link I18nStoreWriteException}。
  * 不提供删除、重命名、自动重试或版本重置能力。</p>
  */
-public interface I18nManagementStore {
-    /**
-     * 读取完整聚合与其对应版本，二者必须来自同一一致性视图。
-     * @return 当前 Owner 内精确匹配的聚合；不存在时为空
-     */
-    Optional<Versioned<I18nMessageAggregate>> findAggregate(String messageKey);
-
-    /**
-     * 查询启用及停用的消息定义，每个 Key 唯一。
-     * @return 消息与各自聚合版本的列表；无结果时为空，不要求顺序
-     */
-    List<Versioned<I18nMessage>> findAllMessages();
-
-    /**
-     * 查询同语言、精确文本相同且属于其他消息的稳定 Key，仅作为用户提醒。
-     * 包含启用及停用项，不锁定文本或保证后续保存时仍然重复。
-     * @return 无重复且不包含当前 Key 的规范化键列表，无结果时为空
-     */
-    List<String> findDuplicateMessageKeys(String messageKey, String localeCode, String messageText);
-
+public interface I18nManagementStore extends I18nManagementQueryStore {
     /**
      * 原子创建完整聚合；已存在的 Key 不得被覆盖。
      * @return 与输入内容相同且具有非负初始版本的聚合

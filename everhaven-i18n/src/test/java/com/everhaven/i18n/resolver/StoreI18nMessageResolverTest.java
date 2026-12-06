@@ -7,6 +7,7 @@ import com.everhaven.i18n.store.I18nReadStore;
 import com.everhaven.i18n.store.I18nStoreContractException;
 import com.everhaven.i18n.runtime.I18nLocalePolicy;
 import com.everhaven.i18n.support.SingleMessageReadStore;
+import com.everhaven.i18n.support.ReadOnlyTestUnitOfWork;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +26,7 @@ class StoreI18nMessageResolverTest {
     @BeforeEach
     void setUp() {
         store = mock(I18nReadStore.class);
-        resolver = new StoreI18nMessageResolver(store, new LocalBaseLocalePolicy("zh-CN"));
+        resolver = new StoreI18nMessageResolver(new ReadOnlyTestUnitOfWork(store), new LocalBaseLocalePolicy("zh-CN"));
     }
 
     @Test
@@ -64,7 +65,7 @@ class StoreI18nMessageResolverTest {
     @Test
     void missingMessageReturnsKeyWithoutTranslationQuery() {
         var missing = new SingleMessageReadStore(KEY, Optional.empty());
-        var resolver = new StoreI18nMessageResolver(missing, new LocalBaseLocalePolicy("zh-CN"));
+        var resolver = new StoreI18nMessageResolver(new ReadOnlyTestUnitOfWork(missing), new LocalBaseLocalePolicy("zh-CN"));
 
         assertThat(resolver.resolve(KEY, Locale.US)).isEqualTo(KEY);
         assertThat(missing.lookupCount()).isEqualTo(1);
@@ -174,7 +175,7 @@ class StoreI18nMessageResolverTest {
     @Test
     void normalizesQueryKeyButPreservesOriginalFallback() {
         var missing = new SingleMessageReadStore(KEY, Optional.empty());
-        var resolver = new StoreI18nMessageResolver(missing, new LocalBaseLocalePolicy("zh-CN"));
+        var resolver = new StoreI18nMessageResolver(new ReadOnlyTestUnitOfWork(missing), new LocalBaseLocalePolicy("zh-CN"));
 
         assertThat(resolver.resolve("WMS.STOCK.NOT_FOUND", Locale.US))
                 .isEqualTo("WMS.STOCK.NOT_FOUND");
@@ -186,7 +187,7 @@ class StoreI18nMessageResolverTest {
         enabled(KEY);
         var policy = mock(I18nLocalePolicy.class);
         when(policy.effectiveLocale("en-US")).thenReturn(null);
-        var invalid = new StoreI18nMessageResolver(store, policy);
+        var invalid = new StoreI18nMessageResolver(new ReadOnlyTestUnitOfWork(store), policy);
         assertThatThrownBy(() -> invalid.resolve(KEY, Locale.US))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("effectiveLocale");
         verifyNoMoreInteractionsAfterMessage();
@@ -197,7 +198,7 @@ class StoreI18nMessageResolverTest {
         assertThatNullPointerException().isThrownBy(() ->
                 new StoreI18nMessageResolver(null, new LocalBaseLocalePolicy("zh-CN")));
         assertThatNullPointerException().isThrownBy(() ->
-                new StoreI18nMessageResolver(store, null));
+                new StoreI18nMessageResolver(new ReadOnlyTestUnitOfWork(store), null));
     }
 
     private void verifyNoMoreInteractionsAfterMessage() {

@@ -1,13 +1,11 @@
 package com.everhaven.i18n.runtime;
 
 /**
- * 公共管理用例提交译文后发出的本实例失效信号。
- *
- * <p>实现必须在事务提交后通知；回滚不能通知。星号 Locale 表示当前 Owner
- * 在所有已加载语言中失效。通知失败不得回滚已提交的本地权威数据。</p>
+ * 宿主提供的变更通知交付能力，仅负责传递事件，不负责事务同步。
+ * ManagementService 通过工作单元在实际提交后调用；宿主负责日志、补偿及跨实例传播。
+ * 不保证进程崩溃时可靠投递。
  */
 @FunctionalInterface
 public interface I18nChangePublisher {
-    /** 通知当前 Owner 的指定 Locale（或全部 Locale）译文已变化。 */
-    void bundleChanged(String localeCode);
+    void publish(I18nChangedEvent event);
 }
