@@ -11,5 +11,8 @@ package com.everhaven.i18n.model;
  * @param localeCode 规范化的语言标签
  * @param messageText 译文文本，可包含数字位置占位符
  */
-public record I18nTranslation(String messageId, String localeCode, String messageText) {
+public record I18nTranslation(
+        String messageId,
+        String localeCode,
+        String messageText) {
 }
