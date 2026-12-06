@@ -15,7 +15,7 @@ import java.util.Objects;
  */
 public record Result<T>(String code, String message, T data) {
 
-    public static final String SUCCESS_CODE = "0";
+    public static final String SUCCESS_CODE = "success";
     public static final String SUCCESS_MESSAGE = "success";
 
     public Result {

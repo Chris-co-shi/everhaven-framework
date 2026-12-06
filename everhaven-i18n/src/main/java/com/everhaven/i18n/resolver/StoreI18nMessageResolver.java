@@ -22,9 +22,6 @@ import java.util.Objects;
 public final class StoreI18nMessageResolver implements I18nMessageResolver {
     private final I18nStore store;
     private final I18nLocalePolicy locales;
-//    private final I18nMessageResolver frameworkResolver;
-
-
 
     /**
      * 解析服务端错误消息。
@@ -44,10 +41,7 @@ public final class StoreI18nMessageResolver implements I18nMessageResolver {
             throw new IllegalArgumentException("messageKey 不能为空");
         }
         Objects.requireNonNull(args, "args 不能为空");
-//        // Framework 技术错误独立解析，不依赖业务数据库。
-//        if (messageKey.startsWith("framework.")) {
-//            return frameworkResolver.resolve(messageKey, locale, args);
-//        }
+
         I18nMessage message = store.message(messageKey);
         if (message == null || !message.enabled()) {
             return messageKey;
