@@ -1,18 +1,20 @@
 package com.everhaven.i18n.model;
 
+import com.everhaven.i18n.validation.I18nRules;
+
 /**
- * 指定消息在指定语言下的纯文本译文。
+ * 由当前 Owner 内的消息键与语言标签唯一标识的译文。
+ * 构造时校验单条译文；跨语言占位符一致性由管理用例维护。
  *
- * <p>目标领域身份由消息键和规范化的语言标签共同确定，
- * 不需要独立的持久化主键。当前 {@code messageKey} 字段名称仍待与消息键语义对齐；
- * 译文内容不包含编辑版本或审计时间。</p>
- *
- * @param messageKey 所属消息的标识；目标语义为当前 Owner 内的稳定消息键
- * @param localeCode 规范化的语言标签
- * @param messageText 译文文本，可包含数字位置占位符
+ * @param messageKey 所属消息的稳定键
+ * @param localeCode 规范化语言标签
+ * @param messageText 非空纯文本，可包含数字位置占位符
  */
-public record I18nTranslation(
-        String messageKey,
-        String localeCode,
-        String messageText) {
+public record I18nTranslation(String messageKey, String localeCode, String messageText) {
+    public I18nTranslation {
+        messageKey = I18nRules.messageKey(messageKey);
+        localeCode = I18nRules.localeCode(localeCode);
+        messageText = I18nRules.translationText(messageText);
+        I18nRules.placeholders(messageText);
+    }
 }
