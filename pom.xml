@@ -14,11 +14,10 @@
     </modules>
 
     <properties>
-        <maven.compiler.source>25</maven.compiler.source>
-        <maven.compiler.target>25</maven.compiler.target>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <everhaven.version>1.0.0</everhaven.version>
-        <project.version>1.0.0</project.version>
+        <everhaven.version>0.0.1-SNAPSHOT</everhaven.version>
+        <project.version>0.0.1-SNAPSHOT</project.version>
     </properties>
 
 
