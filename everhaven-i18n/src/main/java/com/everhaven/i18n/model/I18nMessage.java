@@ -12,6 +12,8 @@ package com.everhaven.i18n.model;
  * @param enabled 是否参与运行时消息解析和 Bundle 构建
  * @param version 当前消息的编辑版本，用于检测并发修改；并发控制由 Store 实现
  */
-public record I18nMessage<ID>(String messageKey, String context,
-                          boolean enabled, long version) {
+public record I18nMessage(
+        String messageKey,
+        String context,
+        boolean enabled) {
 }
