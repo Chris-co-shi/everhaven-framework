@@ -5,7 +5,7 @@
 [项目首页](../README.md) · [Core SPI](../everhaven-core/src/main/java/com/everhaven/core/i18n/I18nMessageResolver.java) · [源码](src/main/java/com/everhaven/i18n) · [测试](src/test/java/com/everhaven/i18n)
 
 > [!IMPORTANT]
-> 当前处于基础设施解耦阶段。JDBC、Spring 自动配置及 Spring 依赖已移除；Classpath Resolver、Management、Runtime Service 的源码暂时整体注释，尚不是可调用 API。
+> 当前处于基础设施解耦阶段。JDBC、Spring 自动配置及 Spring 依赖已移除；Classpath Resolver 的源码暂时整体注释，ManagementService 和 RuntimeService 尚待按新 SPI 恢复；三者均不是可调用 API。
 
 ## ✨ 当前能力
 
@@ -37,7 +37,7 @@ flowchart LR
 ```
 
 - 生产依赖仅直接声明 `everhaven-core`；测试使用 JUnit Jupiter、Mockito、AssertJ。
-- 宿主负责 Store 实现、数据所有权、事务、审计、装配及 HTTP 入口；Runtime SPI 仅使用稳定消息键及语言标签；管理 SPI 使用完整聚合及聚合版本；旧 `I18nStore` 暂留至旧 SPI 清理步骤，不作为新接入契约。
+- 宿主负责 Store 实现、数据所有权、事务、审计、装配及 HTTP 入口；Runtime SPI 仅使用稳定消息键及语言标签；管理 SPI 使用完整聚合及聚合版本；旧版混合读写 SPI 已移除。
 - 技术消息与业务消息是独立来源；不根据 `framework.` 前缀自动切换解析器。
 - 不提供缓存、跨实例广播、数据库迁移或自动配置。
 
@@ -119,7 +119,7 @@ mvn -pl everhaven-i18n -am dependency:tree
 
 ## 🛠️ 后续待完成
 
-- 移除旧 I18nStore，设计事务工作单元与提交后通知，并接入管理 SPI 防御。
+- 设计事务工作单元与提交后通知，并接入管理 SPI 防御。
 - 恢复 Management、Runtime 与 JDK Classpath Resolver，并补齐对应单元测试。
 - 通过真实宿主适配器验证唯一性、并发更新、回滚、快照及通知语义。
 - [Bundle 缓存与多实例一致性](https://app.notion.com/p/417cd4dc1e9081cfa5cbc59f9c0fcb60) 仍属于后续研究。
