@@ -16,18 +16,15 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Source: https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-dependencies -->
-<!--            <dependency>-->
-<!--                <groupId>org.springframework.boot</groupId>-->
-<!--                <artifactId>spring-boot-dependencies</artifactId>-->
-<!--                <version>${spring.version}</version>-->
-<!--                <type>pom</type>-->
-<!--                <scope>import</scope>-->
-<!--            </dependency>-->
-
             <dependency>
                 <groupId>com.everhaven</groupId>
                 <artifactId>everhaven-core</artifactId>
+                <version>${everhaven.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.everhaven</groupId>
+                <artifactId>everhaven-i18n</artifactId>
                 <version>${everhaven.version}</version>
             </dependency>
         </dependencies>

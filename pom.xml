@@ -16,19 +16,50 @@
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <everhaven.version>0.0.1-SNAPSHOT</everhaven.version>
-        <project.version>0.0.1-SNAPSHOT</project.version>
+        <hutool.version>5.8.46</hutool.version>
+        <junit.version>6.0.3</junit.version>
+        <mockito.version>5.25.0</mockito.version>
+        <assert.version>3.27.7</assert.version>
     </properties>
 
 
     <dependencyManagement>
         <dependencies>
+            <!-- Source: https://mvnrepository.com/artifact/cn.hutool/hutool-bom -->
             <dependency>
-                <groupId>com.everhaven</groupId>
-                <artifactId>everhaven-bom</artifactId>
-                <version>${everhaven.version}</version>
-                <scope>import</scope>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-bom</artifactId>
+                <version>${hutool.version}</version>
                 <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- 测试框架 -->
+            <!-- Source: https://mvnrepository.com/artifact/org.junit/junit-bom -->
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!--  Mock 框架及 JUnit 集成Source: https://mvnrepository.com/artifact/org.mockito/mockito-bom -->
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-bom</artifactId>
+                <version>${mockito.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- 断言框架 Source: https://mvnrepository.com/artifact/org.assertj/assertj-bom -->
+            <dependency>
+                <groupId>org.assertj</groupId>
+                <artifactId>assertj-bom</artifactId>
+                <version>${assert.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
         </dependencies>
     </dependencyManagement>
