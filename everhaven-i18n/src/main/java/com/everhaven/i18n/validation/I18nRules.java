@@ -46,7 +46,7 @@ public final class I18nRules {
     }
 
     /** @return 规范化的可空说明 */
-    public static String description(String value) {
+    public static String context(String value) {
         return value == null || value.isBlank() ? null : required(value, "description", 1000);
     }
 
@@ -58,14 +58,14 @@ public final class I18nRules {
         return value;
     }
 
-    /** @return 1～19 位当前服务技术 ID */
-    public static String id(String value) {
-        String normalized = required(value, "id", 19);
-        if (!normalized.chars().allMatch(Character::isDigit)) {
-            throw new IllegalArgumentException("id 必须是数字字符串");
-        }
-        return normalized;
-    }
+//    /** @return 1～19 位当前服务技术 ID */
+//    public static String id(String value) {
+//        String normalized = required(value, "id", 19);
+//        if (!normalized.chars().allMatch(Character::isDigit)) {
+//            throw new IllegalArgumentException("id 必须是数字字符串");
+//        }
+//        return normalized;
+//    }
 
     /**
      * 仅允许纯文本及数字位置占位符；各 Locale 的占位符集合必须相同。

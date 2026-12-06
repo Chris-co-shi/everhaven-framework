@@ -38,15 +38,15 @@ class I18nRulesTest {
 
     @Test
     void normalizesOptionalDescriptionAndChecksLength() {
-        assertThat(I18nRules.description(null)).isNull();
-        assertThat(I18nRules.description(" ")).isNull();
-        assertThat(I18nRules.description(" note ")).isEqualTo("note");
-        assertThat(I18nRules.description("a".repeat(1000))).hasSize(1000);
-        assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.description("a".repeat(1001)));
+        assertThat(I18nRules.context(null)).isNull();
+        assertThat(I18nRules.context(" ")).isNull();
+        assertThat(I18nRules.context(" note ")).isEqualTo("note");
+        assertThat(I18nRules.context("a".repeat(1000))).hasSize(1000);
+        assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.context("a".repeat(1001)));
     }
 
     @Test
-    void validatesNumericIdAndVersion() {
+    void validatesVersion() {
 //        assertThat(I18nRules.id(" 123 ")).isEqualTo("123");
 //        assertThat(I18nRules.id("9".repeat(19))).hasSize(19);
 //        assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.id("9".repeat(20)));

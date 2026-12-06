@@ -1,5 +1,7 @@
 package com.everhaven.i18n.model;
 
+import com.everhaven.i18n.validation.I18nRules;
+
 /**
  * 国际化消息定义，不包含宿主的持久化主键或审计字段。
  *
@@ -14,4 +16,13 @@ public record I18nMessage(
         String messageKey,
         String context,
         boolean enabled) {
+
+    public I18nMessage {
+        messageKey = I18nRules.messageKey(messageKey);
+        context = I18nRules.context(context);
+    }
+
+    public I18nMessage(String messageKey, String context) {
+        this(messageKey, context, true);
+    }
 }
