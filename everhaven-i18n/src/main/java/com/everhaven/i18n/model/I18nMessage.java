@@ -8,13 +8,11 @@ import java.time.Instant;
  * <p>稳定身份是当前 Owner 内的 messageKey；技术 ID 仅供当前服务管理用例定位。
  * 本记录不可变、可并发共享；数据库不可用时由 Store 显式失败。</p>
  *
- * @param id 当前服务内部技术 ID
  * @param messageKey Owner 内唯一且不可改的稳定键
- * @param description 可选说明
+ * @param context 文本
  * @param enabled 是否进入 Runtime
  * @param version 乐观锁版本
- * @param updatedAt 最近修改时间
  */
-public record I18nMessage(String id, String messageKey, String description,
-                          boolean enabled, long version, Instant updatedAt) {
+public record I18nMessage<ID>(String messageKey, String context,
+                          boolean enabled, long version) {
 }

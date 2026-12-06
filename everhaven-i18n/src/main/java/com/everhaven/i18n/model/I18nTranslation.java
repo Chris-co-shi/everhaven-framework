@@ -15,6 +15,5 @@ import java.time.Instant;
  * @param version     乐观锁版本
  * @param updatedAt   最近修改时间
  */
-public record I18nTranslation(String id, String messageId, String localeCode, String messageText,
-                              long version, Instant updatedAt) {
+public record I18nTranslation(String messageId, String localeCode, String messageText) {
 }
