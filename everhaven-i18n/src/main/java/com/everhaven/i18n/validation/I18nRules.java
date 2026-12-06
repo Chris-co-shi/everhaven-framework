@@ -1,5 +1,7 @@
 package com.everhaven.i18n.validation;
 
+import java.text.MessageFormat;
+import java.util.IllformedLocaleException;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -25,7 +27,7 @@ public final class I18nRules {
     /** @return Locale.ROOT 小写化后的稳定 messageKey；空白和全角字符会被拒绝而非修剪 */
     public static String messageKey(String value) {
         if (value == null || value.isBlank() || value.length() > 160
-                || !value.equals(value.strip()) || value.chars().anyMatch(Character::isWhitespace)) {
+                || !value.equals(value.strip()) || value.chars().anyMatch(ch -> ch > 127 || Character.isWhitespace(ch))) {
             throw new IllegalArgumentException("messageKey 不得为空、含空白或超过 160 个字符");
         }
         String normalized = value.toLowerCase(Locale.ROOT);
@@ -38,7 +40,12 @@ public final class I18nRules {
     /** @return JDK 规范大小写后的 BCP 47 Tag */
     public static String localeCode(String value) {
         String raw = required(value, "localeCode", 35);
-        String normalized = Locale.forLanguageTag(raw).toLanguageTag();
+        String normalized;
+        try {
+            normalized = new Locale.Builder().setLanguageTag(raw).build().toLanguageTag();
+        } catch (IllformedLocaleException exception) {
+            throw new IllegalArgumentException("localeCode 必须是合法的 BCP 47 Tag", exception);
+        }
         if ("und".equals(normalized) || !LOCALE.matcher(normalized).matches()) {
             throw new IllegalArgumentException("localeCode 必须是受支持格式的 BCP 47 Tag");
         }
@@ -47,7 +54,7 @@ public final class I18nRules {
 
     /** @return 规范化的可空说明 */
     public static String context(String value) {
-        return value == null || value.isBlank() ? null : required(value, "description", 1000);
+        return value == null || value.isBlank() ? null : required(value, "context", 1000);
     }
 
     /** @return 校验后的非负乐观锁版本 */
@@ -58,17 +65,8 @@ public final class I18nRules {
         return value;
     }
 
-//    /** @return 1～19 位当前服务技术 ID */
-//    public static String id(String value) {
-//        String normalized = required(value, "id", 19);
-//        if (!normalized.chars().allMatch(Character::isDigit)) {
-//            throw new IllegalArgumentException("id 必须是数字字符串");
-//        }
-//        return normalized;
-//    }
-
     /**
-     * 仅允许纯文本及数字位置占位符；各 Locale 的占位符集合必须相同。
+     * 校验单条译文的纯文本及数字位置占位符语法；跨语言集合一致性由管理用例保证。
      *
      * @return 已去重的位置编号集合
      */
@@ -86,6 +84,8 @@ public final class I18nRules {
         if (remainder.indexOf('{') >= 0 || remainder.indexOf('}') >= 0) {
             throw new IllegalArgumentException("placeholder 只支持 {0}、{1} 等数字位置格式");
         }
+        // 与运行时使用相同的单引号语义，同时验证 JDK 的参数索引限制。
+        new MessageFormat(text.replace("'", "''"), Locale.ROOT);
         return Set.copyOf(positions);
     }
 
@@ -99,7 +99,7 @@ public final class I18nRules {
             throw new IllegalArgumentException(field + " 不能为空");
         }
         String normalized = value.trim();
-        if (normalized.length() > maxLength || normalized.codePoints().anyMatch(Character::isISOControl)) {
+        if (normalized.length() > maxLength || value.codePoints().anyMatch(Character::isISOControl)) {
             throw new IllegalArgumentException(field + " 长度或内容非法");
         }
         return normalized;

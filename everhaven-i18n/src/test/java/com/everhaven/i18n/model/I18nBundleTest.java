@@ -32,6 +32,26 @@ class I18nBundleTest {
     }
 
     @Test
+    void rejectsInvalidEffectiveLocaleButPreservesOriginalRequest() {
+        var bundle = new I18nBundle("invalid!", "ZH-cn", Map.of());
+        assertThat(bundle.requestedLocale()).isEqualTo("invalid!");
+        assertThat(bundle.effectiveLocale()).isEqualTo("zh-CN");
+        assertThatIllegalArgumentException().isThrownBy(() -> new I18nBundle(null, null, Map.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> new I18nBundle(null, "en-US-!", Map.of()));
+    }
+
+    @Test
+    void rejectsInvalidKeysBlankTextAndNullMap() {
+        assertThatIllegalArgumentException().isThrownBy(() ->
+                new I18nBundle(null, "en-US", Map.of("WMS.Title", "Text")));
+        assertThatIllegalArgumentException().isThrownBy(() ->
+                new I18nBundle(null, "en-US", Map.of("bad/key", "Text")));
+        assertThatIllegalArgumentException().isThrownBy(() ->
+                new I18nBundle(null, "en-US", Map.of("wms.title", " ")));
+        assertThatNullPointerException().isThrownBy(() -> new I18nBundle(null, "en-US", null));
+    }
+
+    @Test
     void acceptsEmptyBundle() {
         assertThat(new I18nBundle(null, "zh-CN", Map.of()).messages()).isEmpty();
     }

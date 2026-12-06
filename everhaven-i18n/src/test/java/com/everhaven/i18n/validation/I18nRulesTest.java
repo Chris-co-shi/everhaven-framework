@@ -17,7 +17,7 @@ class I18nRulesTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {" ", " wms.stock", "wms.stock ", "wms..stock", "1stock", "中文", "a/b"})
+    @ValueSource(strings = {" ", " wms.stock", "wms.stock ", "wms..stock", "1stock", "中文", "a/b", "Key"})
     void rejectsInvalidMessageKey(String key) {
         assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.messageKey(key));
     }
@@ -31,13 +31,13 @@ class I18nRulesTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {" ", "en_US", "und", "!", "en-u-ca-gregory"})
+    @ValueSource(strings = {" ", "en_US", "und", "!", "en-u-ca-gregory", "en-US-!", "en-US-"})
     void rejectsLocaleOutsideCurrentSupportedFormat(String locale) {
         assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.localeCode(locale));
     }
 
     @Test
-    void normalizesOptionalDescriptionAndChecksLength() {
+    void normalizesOptionalContextAndChecksLength() {
         assertThat(I18nRules.context(null)).isNull();
         assertThat(I18nRules.context(" ")).isNull();
         assertThat(I18nRules.context(" note ")).isEqualTo("note");
@@ -47,10 +47,6 @@ class I18nRulesTest {
 
     @Test
     void validatesVersion() {
-//        assertThat(I18nRules.id(" 123 ")).isEqualTo("123");
-//        assertThat(I18nRules.id("9".repeat(19))).hasSize(19);
-//        assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.id("9".repeat(20)));
-//        assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.id("uuid-1"));
         assertThat(I18nRules.version(0L)).isZero();
         assertThat(I18nRules.version(42L)).isEqualTo(42L);
         assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.version(null));
@@ -75,6 +71,7 @@ class I18nRulesTest {
         assertThat(I18nRules.translationText("a".repeat(4096))).hasSize(4096);
         assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.translationText("a".repeat(4097)));
         assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.translationText(" "));
+        assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.translationText("\ntext"));
         assertThatIllegalArgumentException().isThrownBy(() -> I18nRules.translationText("a\nb"));
     }
 }

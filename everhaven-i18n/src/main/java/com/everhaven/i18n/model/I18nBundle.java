@@ -1,21 +1,28 @@
 package com.everhaven.i18n.model;
 
+import com.everhaven.i18n.validation.I18nRules;
+
 import java.util.Map;
 
 /**
- * Runtime 向 Web 返回的当前 Owner 扁平译文。
+ * 当前 Owner 的不可变扁平译文快照，不包含持久化或审计字段。
  *
- * <p>构造时深度复制，避免并发请求之间共享可变 Map。缺失译文的值是稳定 messageKey，
- * 不返回数据库内部 ID 或审计字段。</p>
- *
- * @param requestedLocale 客户端请求的 Locale
- * @param effectiveLocale 校验后的实际 Locale
- * @param messages messageKey 到译文的映射
+ * @param requestedLocale 原始请求语言，可为空或非法（用于保留回退前信息）
+ * @param effectiveLocale 规范化且合法的实际语言
+ * @param messages 规范化消息键与非空展示文本的映射，可为空集合
  */
 public record I18nBundle(String requestedLocale, String effectiveLocale,
                          Map<String, String> messages) {
-    /** @throws NullPointerException 输入 Map 含空键或值时拒绝构造 */
     public I18nBundle {
+        effectiveLocale = I18nRules.localeCode(effectiveLocale);
         messages = Map.copyOf(messages);
+        messages.forEach((key, text) -> {
+            if (!key.equals(I18nRules.messageKey(key))) {
+                throw new IllegalArgumentException("Bundle messageKey 必须已规范化");
+            }
+            if (text.isBlank()) {
+                throw new IllegalArgumentException("Bundle messageText 不能为空");
+            }
+        });
     }
 }
