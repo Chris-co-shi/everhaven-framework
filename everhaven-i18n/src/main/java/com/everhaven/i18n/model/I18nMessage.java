@@ -13,6 +13,6 @@ import java.time.Instant;
  * @param enabled 是否进入 Runtime
  * @param version 乐观锁版本
  */
-public record I18nMessage<ID>(String messageKey, String context,
+public record I18nMessage(String messageKey, String context,
                           boolean enabled, long version) {
 }
