@@ -4,7 +4,7 @@ import com.everhaven.i18n.validation.I18nRules;
 
 /**
  * 由当前 Owner 内的消息键与语言标签唯一标识的译文。
- * 构造时校验单条译文；跨语言占位符一致性由管理用例维护。
+ * 构造时校验单条译文；跨语言占位符一致性由 I18nMessageAggregate 维护。
  *
  * @param messageKey 所属消息的稳定键
  * @param localeCode 规范化语言标签
