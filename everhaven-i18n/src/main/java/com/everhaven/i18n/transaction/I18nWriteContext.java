@@ -2,9 +2,13 @@ package com.everhaven.i18n.transaction;
 
 import com.everhaven.i18n.store.I18nManagementStore;
 
-/** 当前写工作单元的受限能力，不得在回调外或其他线程使用。 */
+/**
+ * 当前写工作单元的受限能力，不得在回调外或其他线程使用。
+ */
 public interface I18nWriteContext {
-    /** 返回当前 Owner、当前工作单元内的非空读写 Store。 */
+    /**
+     * 返回当前 Owner、当前工作单元内的非空读写 Store。
+     */
     I18nManagementStore store();
 
     /**

@@ -1,4 +1,4 @@
-package com.everhaven.core.i18n;
+package com.everhaven.i18n.resolver;
 
 import java.util.Locale;
 

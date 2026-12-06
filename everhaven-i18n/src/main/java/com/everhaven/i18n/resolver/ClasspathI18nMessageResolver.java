@@ -1,6 +1,5 @@
 package com.everhaven.i18n.resolver;
 
-import com.everhaven.core.i18n.I18nMessageResolver;
 import com.everhaven.i18n.format.I18nMessageFormatter;
 import com.everhaven.i18n.runtime.I18nFallbackPolicy;
 import com.everhaven.i18n.runtime.LocalBaseLocalePolicy;
