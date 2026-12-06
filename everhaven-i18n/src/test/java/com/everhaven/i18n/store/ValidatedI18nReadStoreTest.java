@@ -2,6 +2,7 @@ package com.everhaven.i18n.store;
 
 import com.everhaven.i18n.model.I18nMessage;
 import com.everhaven.i18n.model.I18nTranslation;
+import com.everhaven.i18n.support.SingleMessageReadStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,12 +29,14 @@ class ValidatedI18nReadStoreTest {
 
     @Test
     void acceptsMissingAndDisabledMessages() {
-        when(delegate.findMessage(KEY)).thenReturn(Optional.empty());
-        assertThat(store.findMessage(KEY)).isEmpty();
+        var missing = new SingleMessageReadStore(KEY, Optional.empty());
+        assertThat(new ValidatedI18nReadStore(missing).findMessage(KEY)).isEmpty();
+        assertThat(missing.lookupCount()).isEqualTo(1);
 
         var disabled = new I18nMessage(KEY, null, false);
-        when(delegate.findMessage(KEY)).thenReturn(Optional.of(disabled));
-        assertThat(store.findMessage(KEY)).contains(disabled);
+        var existing = new SingleMessageReadStore(KEY, Optional.of(disabled));
+        assertThat(new ValidatedI18nReadStore(existing).findMessage(KEY)).contains(disabled);
+        assertThat(existing.lookupCount()).isEqualTo(1);
     }
 
     @Test

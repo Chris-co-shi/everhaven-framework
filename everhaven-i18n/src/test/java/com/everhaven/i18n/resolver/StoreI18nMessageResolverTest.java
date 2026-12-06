@@ -6,6 +6,7 @@ import com.everhaven.i18n.runtime.LocalBaseLocalePolicy;
 import com.everhaven.i18n.store.I18nReadStore;
 import com.everhaven.i18n.store.I18nStoreContractException;
 import com.everhaven.i18n.runtime.I18nLocalePolicy;
+import com.everhaven.i18n.support.SingleMessageReadStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -62,10 +63,11 @@ class StoreI18nMessageResolverTest {
 
     @Test
     void missingMessageReturnsKeyWithoutTranslationQuery() {
-        when(store.findMessage(KEY)).thenReturn(Optional.empty());
+        var missing = new SingleMessageReadStore(KEY, Optional.empty());
+        var resolver = new StoreI18nMessageResolver(missing, new LocalBaseLocalePolicy("zh-CN"));
+
         assertThat(resolver.resolve(KEY, Locale.US)).isEqualTo(KEY);
-        verify(store).findMessage(KEY);
-        verifyNoMoreInteractions(store);
+        assertThat(missing.lookupCount()).isEqualTo(1);
     }
 
     @Test
@@ -171,10 +173,12 @@ class StoreI18nMessageResolverTest {
 
     @Test
     void normalizesQueryKeyButPreservesOriginalFallback() {
-        when(store.findMessage(KEY)).thenReturn(Optional.empty());
+        var missing = new SingleMessageReadStore(KEY, Optional.empty());
+        var resolver = new StoreI18nMessageResolver(missing, new LocalBaseLocalePolicy("zh-CN"));
+
         assertThat(resolver.resolve("WMS.STOCK.NOT_FOUND", Locale.US))
                 .isEqualTo("WMS.STOCK.NOT_FOUND");
-        verify(store).findMessage(KEY);
+        assertThat(missing.lookupCount()).isEqualTo(1);
     }
 
     @Test
