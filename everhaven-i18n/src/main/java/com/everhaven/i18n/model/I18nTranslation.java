@@ -7,12 +7,12 @@ package com.everhaven.i18n.model;
  * 不需要独立的持久化主键。当前 {@code messageId} 字段名称仍待与消息键语义对齐；
  * 译文内容不包含编辑版本或审计时间。</p>
  *
- * @param messageId 所属消息的标识；目标语义为当前 Owner 内的稳定消息键
+ * @param messageKey 所属消息的标识；目标语义为当前 Owner 内的稳定消息键
  * @param localeCode 规范化的语言标签
  * @param messageText 译文文本，可包含数字位置占位符
  */
 public record I18nTranslation(
-        String messageId,
+        String messageKey,
         String localeCode,
         String messageText) {
 }
