@@ -18,15 +18,16 @@
 
 ## 📦 当前内容
 
-以下来自当前 `main` 源码，不是已完成迁移或产品 API 承诺。
+下表按当前源码列出可用契约与保留的草案。
 
 | 包 | 关键类型 | 现状 | 责任与限制 |
 | --- | --- | --- | --- |
 | [`error`](src/main/java/com/everhaven/core/error/ErrorCode.java) | `ErrorCode` | **有效源码** | 统一机器错误码、消息 Key 和默认消息；HTTP 映射由上层处理 |
 | [`i18n`](src/main/java/com/everhaven/core/i18n/I18nMessageResolver.java) | `I18nMessageResolver` | **有效源码** | 只定义翻译解析 SPI；Classpath 与 Store 实现位于 everhaven-i18n |
-| [`entity` — 响应](src/main/java/com/everhaven/core/entity/Result.java) | `Result<T>` | **有效源码** | 自有普通 JSON API 的 `code/message/data` 信封；不负责 HTTP 异常映射或自动包装 |\n| [`entity` — 分页](src/main/java/com/everhaven/core/entity/PageQuery.java) | `PageQuery<T>`、[`PageResult<T>`](src/main/java/com/everhaven/core/entity/PageResult.java) | **有效源码** | 与 ORM/HTTP 无关的分页契约；参数默认值和结果一致性待审查 |
+| [`entity` — 响应](src/main/java/com/everhaven/core/entity/Result.java) | `Result<T>` | **有效源码** | 自有普通 JSON API 的 `code/message/data` 信封；不负责 HTTP 异常映射或自动包装 |
+| [`entity` — 分页](src/main/java/com/everhaven/core/entity/PageQuery.java) | `PageQuery<T>`、[`PageResult<T>`](src/main/java/com/everhaven/core/entity/PageResult.java) | **有效源码** | 与 ORM/HTTP 无关的分页契约，按调用方提供的上限校验查询 |
 | [`id`](src/main/java/com/everhaven/core/id/IdGenerator.java) | `IdGenerator` | **有效源码** | 定义 `String nextId()`；十进制 ID 的约束尚待验证 |
-| [`security`](src/main/java/com/everhaven/core/security) | `AuditActor` 等 | **源码整体注释** | 旧审计模型草案；当前不提供可用 Java 类型 |
+| [`security`](src/main/java/com/everhaven/core/security) | [`CurrentUserProvider<U>`](src/main/java/com/everhaven/core/security/CurrentUserProvider.java) | **有效源码** | 提供当前用户对象，身份来源、对象类型和认证失败处理由宿主定义 |
 | [`context`](src/main/java/com/everhaven/core/context) | `CorrelationContext` 等 | **源码整体注释** | 旧请求关联/幂等 Header 草案；当前不提供可用 Java 类型 |
 
 ### `error` — 稳定的错误标识
@@ -57,15 +58,14 @@
 - **协议例外**：文件下载、SSE、OAuth2/OIDC 等规范化端点或非 JSON 响应，遵循其自身协议，不强制包装。
 - **尚未实现**：Core 不负责 `@RestControllerAdvice`、Validation 异常映射、Spring Security 401/403 响应适配、HTTP 状态码或 Controller 自动包装。这些由实际 Web 宿主处理并测试，异常的 HTTP Status 不应全部伪装成 200。
 
-### `entity.PageQuery` / `entity.PageResult` — 分页契约（存在已知问题）
+### `entity.PageQuery` / `entity.PageResult` — 分页契约
 
-`PageQuery<T>` 接收 `params`、`pageNo`、`pageSize`。**当前实际代码会把小于 1 的页码改为 1，把小于 1 的页大小改为 10**；它不拒绝 `params == null`。
+`PageQuery<T>` 接收 `params`、`pageNo`、`pageSize`。页码从 `1` 开始，每页条数必须大于 `0`；非法值会在构造时抛出 [`InvalidPageQueryException`](src/main/java/com/everhaven/core/error/InvalidPageQueryException.java)。依赖旧版本自动填充页码和每页条数的调用方需要提供合法值。
 
-> ⚠️ 当前 `PageQuery` JavaDoc 仍写着“非法输入不做静默纠正”及“params 不能为空”，与实现冲突。这里按实际代码记录，**尚未决定应该默认还是报错**。
+查询前可调用 `validateLimits(maxPageSize, maxOffset)`，由调用方提供当前查询的每页条数和偏移量上限。越界也抛出同一种异常。ORM 页索引转换和 HTTP 响应映射由调用方负责。
 
 `PageResult<T>` 包含记录、页码、页大小、总条数和总页数，提供 `map` 保留分页元数据并映射记录类型。构造函数用 `List.copyOf` 复制列表，但**尚未检验 total/totalPages 等元数据的不变量**。
 
-**待确认**：是否真的需要跨业务统一分页数据结构；校验责任由 Core、Web 还是数据访问适配器承担。不要在审查前盲目修改 API。
 
 ### `id` — 尚未明确跨应用复用价值
 
@@ -89,9 +89,13 @@
 
 **最小验收证据**：大整数 ID 前端接收不丢位；同一个 `Instant` 在不同时区显示仍代表同一时间点；高精度十进制值端到端无意外舍入；Enum 对外 Code 稳定；`null`/缺失含义在实际 API 中可区分。
 
-### `security` 与 `context` — 暂存审查资料
+### `security.CurrentUserProvider<U>` — 当前认证用户
 
-当前两个包中的 Java 文件**整份以注释形式保留**，因此不应在依赖本模块的代码中引用 `AuditActor`、`CurrentActorProvider`、`CorrelationContext` 或 `IdempotencyHeaders` 作为可用 API。
+`find()` 返回当前已认证用户的对象，缺少可信身份时返回空值。`require()` 用于必须认证的用例，缺少身份时由宿主按自己的认证规则拒绝调用。WMS 在应用侧定义包含用户 ID 和会话 ID 的身份对象，由 JWT 适配器提供给业务入口及 JPA 审计组件。
+
+### 旧审计与请求上下文草案
+
+`AuditActor`、`CurrentActorProvider`、`CorrelationContext` 和 `IdempotencyHeaders` 仍以注释草案保存。
 
 - **审计主体**：认证用户、定时任务与消息消费的身份来源、所有者和失败行为必须能够验证；一个接口不需要独立完成全部业务闭环，但必须存在可信的实现与消费者。
 - **请求关联**：旧实现采用 `ThreadLocal`，不能据此假设异步线程或 Reactor 链路自动传播；关联 ID 是可观测性需求，不等于必须在 Core 实现上下文。

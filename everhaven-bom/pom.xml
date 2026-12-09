@@ -11,7 +11,8 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <everhaven.version>0.0.1-SNAPSHOT</everhaven.version>
+        <core.version>0.0.1-SNAPSHOT</core.version>
+        <i18n.version>0.0.1-SNAPSHOT</i18n.version>
     </properties>
 
     <dependencyManagement>
@@ -19,13 +20,13 @@
             <dependency>
                 <groupId>com.everhaven</groupId>
                 <artifactId>everhaven-core</artifactId>
-                <version>${everhaven.version}</version>
+                <version>${core.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.everhaven</groupId>
                 <artifactId>everhaven-i18n</artifactId>
-                <version>${everhaven.version}</version>
+                <version>${i18n.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
