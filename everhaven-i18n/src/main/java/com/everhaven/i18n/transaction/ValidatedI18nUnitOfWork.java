@@ -21,10 +21,21 @@ import java.util.function.Supplier;
 public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
     private final I18nUnitOfWork delegate;
 
+    /**
+     * 包装宿主事务工作单元，不自行开启事务。
+     *
+     * @param delegate 宿主工作单元
+     * @throws NullPointerException 工作单元为空引用
+     */
     public ValidatedI18nUnitOfWork(I18nUnitOfWork delegate) {
         this.delegate = Objects.requireNonNull(delegate, "unitOfWork 不能为空");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws I18nUnitOfWorkContractException 可观察的工作单元契约违规
+     */
     @Override
     public <T> T readRuntime(Function<I18nReadStore, T> action) {
         Objects.requireNonNull(action, "action 不能为空");
@@ -33,6 +44,11 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
                 action.apply(new RuntimeView(scope, require(store, "runtime store"))))));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws I18nUnitOfWorkContractException 可观察的工作单元契约违规
+     */
     @Override
     public <T> T readManagement(Function<I18nManagementQueryStore, T> action) {
         Objects.requireNonNull(action, "action 不能为空");
@@ -42,6 +58,11 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
                         require(store, "management query store")))))));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws I18nUnitOfWorkContractException 可观察的工作单元或通知时序违规
+     */
     @Override
     public <T> T writeManagement(Function<I18nWriteContext, T> action) {
         Objects.requireNonNull(action, "action 不能为空");
@@ -88,6 +109,12 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
         return new I18nUnitOfWorkContractException(message);
     }
 
+    /**
+     * 单次回调作用域，记录所属线程、生命周期、首个失败及原始返回对象。
+     * <p>不是事务管理器；只能检查可观察的回调契约，无法撤销宿主已经提交的写入。</p>
+     *
+     * @param <T> 回调结果类型
+     */
     private static final class Scope<T> {
         private final Thread owner = Thread.currentThread();
         private volatile boolean entered;
@@ -97,6 +124,13 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
         private volatile Throwable failure;
         private T result;
 
+        /**
+         * 在所属线程执行唯一一次回调。
+         *
+         * @param action 回调任务
+         * @return 原始回调结果
+         * @throws I18nUnitOfWorkContractException 回调跨线程、重复或已结束
+         */
         T run(Supplier<T> action) {
             if (Thread.currentThread() != owner || entered || closed) {
                 var invalid = violation("工作单元回调必须在调用线程执行一次");
@@ -118,6 +152,11 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
             }
         }
 
+        /**
+         * 检查当前线程是否拥有有效的回调能力。
+         *
+         * @throws I18nUnitOfWorkContractException 能力失效或跨线程使用
+         */
         void check() {
             if (Thread.currentThread() != owner || !active) {
                 var invalid = violation("工作单元能力已失效或被跨线程使用");
@@ -126,6 +165,13 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
             }
         }
 
+        /**
+         * 在有效作用域内执行存储或注册操作并记录失败。
+         *
+         * @param <R> 操作结果类型
+         * @param action 受保护操作
+         * @return 操作结果
+         */
         <R> R call(Supplier<R> action) {
             check();
             try {
@@ -137,15 +183,29 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
             }
         }
 
+        /**
+         * 保留首次可观察失败，避免后续异常掩盖。
+         *
+         * @param exception 观察到的失败
+         */
         synchronized void record(Throwable exception) {
             if (failure == null) failure = exception;
         }
 
+        /**
+         * 重新抛出已经记录的运行时异常或错误。
+         */
         void rethrowFailure() {
             if (failure instanceof RuntimeException exception) throw exception;
             if (failure instanceof Error error) throw error;
         }
 
+        /**
+         * 执行宿主工作单元并在结束时关闭作用域。
+         *
+         * @param invocation 宿主调用
+         * @return 验证后的原回调结果
+         */
         T execute(Supplier<T> invocation) {
             try {
                 return finish(invocation.get());
@@ -154,6 +214,13 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
             }
         }
 
+        /**
+         * 核对宿主确实执行了回调并返回同一个结果对象。
+         *
+         * @param returned 宿主返回值
+         * @return 经验证的返回值
+         * @throws I18nUnitOfWorkContractException 回调未完成或结果被替换
+         */
         private T finish(T returned) {
             rethrowFailure();
             if (!entered || !completed || returned != result) {
@@ -163,6 +230,9 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
         }
     }
 
+    /**
+     * 绑定当前作用域的运行时只读存储防御视图。
+     */
     private static final class RuntimeView implements I18nReadStore {
         private final Scope<?> scope;
         private final I18nReadStore store;
@@ -185,6 +255,9 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
         }
     }
 
+    /**
+     * 绑定当前作用域的管理查询防御视图。
+     */
     private static class QueryView implements I18nManagementQueryStore {
         final Scope<?> scope;
         private final I18nManagementQueryStore queries;
@@ -207,6 +280,9 @@ public final class ValidatedI18nUnitOfWork implements I18nUnitOfWork {
         }
     }
 
+    /**
+     * 在管理查询视图上增加受作用域保护的聚合写入能力。
+     */
     private static final class WriteView extends QueryView implements I18nManagementStore {
         private final I18nManagementStore store;
 

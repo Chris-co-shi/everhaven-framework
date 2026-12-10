@@ -8,6 +8,9 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证聚合内译文归属、语言唯一性、跨语言占位符一致性和不可变快照。
+ */
 class I18nMessageAggregateTest {
     private static final String KEY = "wms.stock";
     private final I18nMessage message = new I18nMessage(KEY, null);

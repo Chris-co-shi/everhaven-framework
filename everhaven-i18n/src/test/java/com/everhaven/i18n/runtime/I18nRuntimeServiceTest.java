@@ -18,6 +18,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * 验证运行时译文包的批量读取、逐键回退、模板保留、契约失败及管理写入后的可见性。
+ */
 class I18nRuntimeServiceTest {
     private final LocalBaseLocalePolicy locales = new LocalBaseLocalePolicy("zh-CN");
     private I18nReadStore store;

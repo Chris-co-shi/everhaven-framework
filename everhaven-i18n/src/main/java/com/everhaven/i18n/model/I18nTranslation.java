@@ -11,6 +11,14 @@ import com.everhaven.i18n.validation.I18nRules;
  * @param messageText 非空纯文本，可包含数字位置占位符
  */
 public record I18nTranslation(String messageKey, String localeCode, String messageText) {
+    /**
+     * 构造译文，规范化身份并验证原始文本与占位符。
+     *
+     * @param messageKey 所属消息键
+     * @param localeCode 语言标签
+     * @param messageText 原始译文模板，保留首尾空格
+     * @throws IllegalArgumentException 身份、文本或占位符非法
+     */
     public I18nTranslation {
         messageKey = I18nRules.messageKey(messageKey);
         localeCode = I18nRules.localeCode(localeCode);

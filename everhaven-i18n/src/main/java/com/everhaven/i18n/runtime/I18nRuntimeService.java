@@ -11,21 +11,44 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 
-/** Builds an immutable Owner bundle within a single consistent runtime read view. */
+/**
+ * 在同一一致性读取视图中构建当前 Owner 的运行时译文包。
+ * <p>批量获取启用消息及候选译文，各消息独立回退，不进行参数插值或缓存。</p>
+ */
 public final class I18nRuntimeService {
     private final I18nUnitOfWork work;
     private final I18nLocalePolicy locales;
 
+    /**
+     * 创建运行时服务。
+     *
+     * @param work 宿主工作单元
+     * @param locales 语言选择策略
+     * @throws NullPointerException 任一依赖为空引用
+     */
     public I18nRuntimeService(I18nUnitOfWork work, I18nLocalePolicy locales) {
         this.work = new ValidatedI18nUnitOfWork(work);
         this.locales = Objects.requireNonNull(locales, "locales 不能为空");
     }
 
-    /** Templates remain unformatted for client-side interpolation. */
+    /**
+     * 构建不可变译文包，保留原始模板供客户端插值。
+     *
+     * @param requestedLocale 原始请求语言，可为空或非法
+     * @return 当前 Owner 的运行时译文包
+     * @throws IllegalStateException 语言策略返回非法结果
+     */
     public I18nBundle load(String requestedLocale) {
         return work.readRuntime(store -> loadInView(store, requestedLocale));
     }
 
+    /**
+     * 在当前读取视图内批量组装译文包。
+     *
+     * @param store 当前工作单元内的只读存储
+     * @param requestedLocale 原始请求语言
+     * @return 不可变译文包
+     */
     private I18nBundle loadInView(I18nReadStore store, String requestedLocale) {
         var selection = I18nFallbackPolicy.select(locales, requestedLocale);
         var messages = store.findEnabledMessages();

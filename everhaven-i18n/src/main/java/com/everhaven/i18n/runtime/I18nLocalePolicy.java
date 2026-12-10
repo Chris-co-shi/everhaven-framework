@@ -10,17 +10,26 @@ package com.everhaven.i18n.runtime;
  */
 public interface I18nLocalePolicy {
     /**
-     * @return 规范化的可保存 BCP 47 Locale；非法输入抛出 IllegalArgumentException
+     * 校验管理端写入语言。
+     *
+     * @param localeCode 待校验语言标签
+     * @return 规范化且允许保存的语言标签
+     * @throws IllegalArgumentException 输入语言非法或不受支持
      */
     String requireLocale(String localeCode);
 
     /**
-     * @return 请求 Locale 实际可使用的 Locale；不支持时回退 base
+     * 确定运行时请求实际采用的语言。
+     *
+     * @param requestedLocale 原始请求语言，可为空或非法
+     * @return 规范化的有效语言
      */
     String effectiveLocale(String requestedLocale);
 
     /**
-     * @return 本服务配置的 base/default Locale
+     * 获取当前 Owner 的基础回退语言。
+     *
+     * @return 规范化基础语言标签
      */
     String baseLocale();
 }

@@ -17,6 +17,11 @@ import static org.assertj.core.api.Assertions.*;
  * 宿主集成测试可复用此套件；真实适配器还应验证底层隔离级别及外部事务传播。
  */
 public abstract class I18nUnitOfWorkContract {
+    /**
+     * 为当前测试提供独立、空的 Owner 工作单元。
+     *
+     * @return 待验证的工作单元实现
+     */
     protected abstract I18nUnitOfWork newUnitOfWork();
 
     protected static I18nMessageAggregate aggregate(String key, String text) {

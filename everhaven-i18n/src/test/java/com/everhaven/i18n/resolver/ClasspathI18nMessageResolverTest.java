@@ -7,6 +7,9 @@ import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证本地 UTF-8 技术消息解析、英语父级回退、固定基础语言和 JVM 默认语言隔离。
+ */
 class ClasspathI18nMessageResolverTest {
     private final ClasspathI18nMessageResolver resolver = new ClasspathI18nMessageResolver();
     private static final String KEY = "framework.error.not_found";

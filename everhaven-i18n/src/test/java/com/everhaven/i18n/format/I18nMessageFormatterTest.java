@@ -8,6 +8,9 @@ import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证共享格式化语法、单引号字面量、有效语言格式化以及非法占位符的拒绝行为。
+ */
 class I18nMessageFormatterTest {
     @Test
     void formatsRepeatedPositionsAndLiteralApostrophesWithoutTrimming() {

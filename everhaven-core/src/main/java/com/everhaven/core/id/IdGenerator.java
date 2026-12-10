@@ -6,6 +6,8 @@ package com.everhaven.core.id;
 @FunctionalInterface
 public interface IdGenerator {
     /**
+     * 生成新的技术标识。
+     *
      * @return 新生成的十进制字符串 ID
      */
     String nextId();

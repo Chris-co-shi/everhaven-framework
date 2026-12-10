@@ -23,6 +23,12 @@ public class InMemoryI18nUnitOfWork implements I18nUnitOfWork {
     private RuntimeException nextCommitFailure;
     private final List<Throwable> notificationFailures = new CopyOnWriteArrayList<>();
 
+    /**
+     * 注入下一次最外层写工作单元的模拟提交失败。
+     *
+     * @param failure 在提交点抛出的异常
+     * @throws NullPointerException 异常为空引用
+     */
     public void failNextCommit(RuntimeException failure) {
         lock.lock();
         try {
@@ -32,15 +38,28 @@ public class InMemoryI18nUnitOfWork implements I18nUnitOfWork {
         }
     }
 
+    /**
+     * 获取提交后任务失败的不可变记录。
+     *
+     * @return 通知失败列表
+     */
     public List<Throwable> notificationFailures() {
         return List.copyOf(notificationFailures);
     }
 
-    /** 用于测试错误适配器的写入返回值；真实状态仍由工作单元控制。 */
+    /**
+     * 为测试提供管理存储替换点；真实暂存状态仍由工作单元管理。
+     *
+     * @param store 原始管理存储
+     * @return 供写回调使用的管理存储
+     */
     protected I18nManagementStore managementStore(I18nManagementStore store) {
         return store;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public <T> T readRuntime(Function<I18nReadStore, T> action) {
         Objects.requireNonNull(action);
@@ -54,6 +73,9 @@ public class InMemoryI18nUnitOfWork implements I18nUnitOfWork {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public <T> T readManagement(Function<I18nManagementQueryStore, T> action) {
         Objects.requireNonNull(action);
@@ -67,6 +89,9 @@ public class InMemoryI18nUnitOfWork implements I18nUnitOfWork {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public <T> T writeManagement(Function<I18nWriteContext, T> action) {
         Objects.requireNonNull(action);
@@ -91,6 +116,15 @@ public class InMemoryI18nUnitOfWork implements I18nUnitOfWork {
         });
     }
 
+    /**
+     * 模拟工作单元生命周期：加入兼容的外层会话，或持锁复制并在提交点发布新状态。
+     * <p>异常不发布暂存数据，通知在解绑会话与释放锁之后执行。</p>
+     *
+     * @param <T> 回调结果类型
+     * @param write 是否为写工作单元
+     * @param action 会话回调
+     * @return 回调结果
+     */
     private <T> T execute(boolean write, Function<Session, T> action) {
         var existing = current.get();
         if (existing != null) {
@@ -140,6 +174,9 @@ public class InMemoryI18nUnitOfWork implements I18nUnitOfWork {
         return result;
     }
 
+    /**
+     * 当前线程的模拟事务会话，保存暂存状态、提交后任务和回滚标记。
+     */
     private static final class Session {
         final boolean writable;
         final Map<String, Versioned<I18nMessageAggregate>> state;
@@ -153,6 +190,9 @@ public class InMemoryI18nUnitOfWork implements I18nUnitOfWork {
         }
     }
 
+    /**
+     * 绑定会话及线程的测试存储视图；通过检查限制读取和写入能力。
+     */
     private final class View implements I18nReadStore, I18nManagementStore {
         private final Session session;
         private final boolean writable;

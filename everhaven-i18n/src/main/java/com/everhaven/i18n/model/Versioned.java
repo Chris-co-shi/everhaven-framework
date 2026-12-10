@@ -13,6 +13,14 @@ import java.util.Objects;
  * @param version 非负编辑版本
  */
 public record Versioned<T>(T value, long version) {
+    /**
+     * 构造带版本的值，不执行存储层并发控制。
+     *
+     * @param value 非空快照
+     * @param version 非负编辑版本
+     * @throws NullPointerException 值为空引用
+     * @throws IllegalArgumentException 版本为负数
+     */
     public Versioned {
         Objects.requireNonNull(value, "value 不能为空");
         version = I18nRules.version(version);

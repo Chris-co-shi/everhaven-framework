@@ -15,6 +15,15 @@ import java.util.TreeMap;
  */
 public record I18nBundle(String requestedLocale, String effectiveLocale,
                          Map<String, String> messages) {
+    /**
+     * 构造按键排序的不可变译文包，并验证语言和消息映射。
+     *
+     * @param requestedLocale 原始请求语言
+     * @param effectiveLocale 有效语言
+     * @param messages 消息键与原始模板映射
+     * @throws NullPointerException 映射、键或值为空引用
+     * @throws IllegalArgumentException 有效语言、消息键或文本非法
+     */
     public I18nBundle {
         effectiveLocale = I18nRules.localeCode(effectiveLocale);
         messages = Map.copyOf(messages);

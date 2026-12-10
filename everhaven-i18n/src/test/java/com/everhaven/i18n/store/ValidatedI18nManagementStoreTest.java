@@ -15,6 +15,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * 验证管理存储的查询与聚合写入结果契约、版本推进、错误传播和参数防御。
+ */
 class ValidatedI18nManagementStoreTest {
     private static final String KEY = "wms.stock";
     private static final String LOCALE = "en-US";

@@ -14,6 +14,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * 验证运行时存储的查询范围、规范化输入、唯一性、空集合及不可变返回结果。
+ */
 class ValidatedI18nReadStoreTest {
     private static final String KEY = "wms.stock";
     private static final List<String> KEYS = List.of(KEY);

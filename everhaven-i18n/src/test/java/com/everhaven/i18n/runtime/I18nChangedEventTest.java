@@ -4,6 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证失效事件的消息身份、聚合版本、语言范围及字段组合约束。
+ */
 class I18nChangedEventTest {
     @Test
     void createsExplicitScopesAndNormalizesIdentity() {

@@ -4,6 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证版本化值的非空约束与非负编辑版本。
+ */
 class VersionedTest {
     @Test
     void preservesNonNullValueAndNonNegativeVersion() {

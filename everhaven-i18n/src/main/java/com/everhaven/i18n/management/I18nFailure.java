@@ -9,18 +9,35 @@ import java.util.Objects;
  * 基础设施异常不被此类型吞掉，继续由宿主错误边界按依赖故障处理。</p>
  */
 public final class I18nFailure extends RuntimeException {
-    /** 管理用例可预期的失败类别。 */
+    /**
+     * 管理用例的预期业务失败类别。
+     */
     public enum Kind { NOT_FOUND, CONFLICT }
 
     private final Kind kind;
     private final String code;
 
-    /** @param kind 业务失败类别 @param code 对外稳定错误码 */
+    /**
+     * 构造不带底层原因的业务失败。
+     *
+     * @param kind 业务失败类别
+     * @param code 稳定错误码
+     * @throws NullPointerException 类别或错误码为空引用
+     * @throws IllegalArgumentException 错误码为空白
+     */
     public I18nFailure(Kind kind, String code) {
         this(kind, code, null);
     }
 
-    /** 保留底层明确的条件写入拒绝作为诊断原因。 */
+    /**
+     * 构造业务失败并保留底层诊断原因。
+     *
+     * @param kind 业务失败类别
+     * @param code 稳定错误码
+     * @param cause 可空底层原因
+     * @throws NullPointerException 类别或错误码为空引用
+     * @throws IllegalArgumentException 错误码为空白
+     */
     public I18nFailure(Kind kind, String code, Throwable cause) {
         super(Objects.requireNonNull(code, "code 不能为空"), cause);
         this.kind = Objects.requireNonNull(kind, "kind 不能为空");
@@ -28,12 +45,20 @@ public final class I18nFailure extends RuntimeException {
         this.code = code;
     }
 
-    /** @return 失败类别 */
+    /**
+     * 获取业务失败类别。
+     *
+     * @return 业务失败类别
+     */
     public Kind kind() {
         return kind;
     }
 
-    /** @return 对外稳定错误码 */
+    /**
+     * 获取稳定业务错误码。
+     *
+     * @return 稳定错误码
+     */
     public String code() {
         return code;
     }

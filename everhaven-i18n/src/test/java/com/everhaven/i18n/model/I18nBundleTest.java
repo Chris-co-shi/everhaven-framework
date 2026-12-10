@@ -7,6 +7,9 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 验证译文包的语言与消息键约束、防御性复制及不可变映射。
+ */
 class I18nBundleTest {
     @Test
     void copiesInputMapAndExposesImmutableMessages() {

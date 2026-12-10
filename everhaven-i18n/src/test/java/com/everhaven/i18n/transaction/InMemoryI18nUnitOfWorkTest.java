@@ -10,7 +10,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * 使用内存适配器运行通用事务契约，并验证模拟提交失败、通知失败及 Owner 隔离。
+ */
 class InMemoryI18nUnitOfWorkTest extends I18nUnitOfWorkContract {
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected I18nUnitOfWork newUnitOfWork() {
         return new InMemoryI18nUnitOfWork();
